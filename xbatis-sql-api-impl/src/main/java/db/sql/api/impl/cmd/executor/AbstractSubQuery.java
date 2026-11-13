@@ -17,8 +17,11 @@ package db.sql.api.impl.cmd.executor;
 import db.sql.api.Cmd;
 import db.sql.api.Getter;
 import db.sql.api.SqlBuilderContext;
+import db.sql.api.cmd.GetterField;
+import db.sql.api.cmd.basic.Alias;
 import db.sql.api.cmd.basic.IDataset;
 import db.sql.api.cmd.basic.IDatasetField;
+import db.sql.api.cmd.executor.IQuery;
 import db.sql.api.cmd.executor.ISubQuery;
 import db.sql.api.impl.cmd.CmdFactory;
 import db.sql.api.impl.cmd.basic.DatasetField;
@@ -31,6 +34,9 @@ import db.sql.api.impl.cmd.struct.*;
 import db.sql.api.impl.cmd.struct.query.*;
 import db.sql.api.impl.tookit.Objects;
 import db.sql.api.impl.tookit.SqlConst;
+
+import java.security.InvalidParameterException;
+import java.util.function.Function;
 
 public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_FACTORY>, CMD_FACTORY extends CmdFactory>
         extends AbstractQuery<SELF, CMD_FACTORY>
@@ -61,12 +67,18 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
 
     protected String alias;
 
+    protected IQuery parent;
+
     public AbstractSubQuery(CMD_FACTORY $) {
         super($);
     }
 
     public AbstractSubQuery(Where where) {
         super(where);
+    }
+
+    public void setParent(IQuery parent) {
+        this.parent = parent;
     }
 
     @Override
@@ -92,6 +104,198 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
     @Override
     protected <DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> DATASET_FIELD $(IDataset<DATASET, DATASET_FIELD> dataset, String columnName) {
         return super.$(dataset, columnName);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param column 列
+     * @param when   是否有效
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, Getter<T> column) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(column);
+    }
+
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param column 列
+     * @param when   是否有效
+     * @param f      函数;输入是外层列，输出是一个Cmd
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, Getter<T> column, Function<TableField, Cmd> f) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(column, f);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param column 列
+     * @param when   是否有效
+     * @param f      函数;输入是外层列，输出是一个Cmd
+     * @param storey 列实体类的层级
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, Getter<T> column, int storey) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(column, storey);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param column 列
+     * @param when   是否有效
+     * @param f      函数;输入是外层列，输出是一个Cmd
+     * @param storey 列实体类的层级
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, Getter<T> column, int storey, Function<TableField, Cmd> f) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(column, storey, f);
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param columns 列
+     * @param <T>     实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, Getter<T>... columns) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(columns);
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param columns 列
+     * @param <T>     实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(boolean when, int storey, Getter<T>... columns) {
+        if (!when) {
+            return (SELF) this;
+        }
+        return this.selectAndExpose(storey, columns);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param column 列
+     * @param f      函数;输入是外层列，输出是一个Cmd
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Getter<T> column, Function<TableField, Cmd> f) {
+        return this.selectAndExpose(column, 1, f);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param columns 列
+     * @param <T>     实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Getter<T>... columns) {
+        return this.selectAndExpose(1, columns);
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param columns 列
+     * @param <T>     实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(int storey, Getter<T>... columns) {
+        for (Getter<T> column : columns) {
+            this.selectAndExpose(column, storey, null);
+        }
+        return (SELF) this;
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param columns 列
+     * @param f       多列转1列的函数
+     * @return
+     */
+    public <C extends Alias<C> & Cmd> SELF selectAndExpose(GetterField<?>[] columns, Function<TableField[], C> f) {
+        if (this.parent == null) {
+            throw new InvalidParameterException("parent must be not null");
+        }
+        Function<TableField[], Cmd> pf = cs -> {
+            C newC = f.apply(cs);
+            this.parent.select(this.$(this, newC));
+            return newC;
+        };
+        this.select(columns, pf);
+        return (SELF) this;
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param column column 列
+     * @param storey 列实体类的层级
+     * @param f      函数;输入是外层列，输出是一个Cmd
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Getter<T> column, int storey, Function<TableField, Cmd> f) {
+        if (this.parent == null) {
+            throw new InvalidParameterException("parent must be not null");
+        }
+        this.select(column, storey, f);
+        this.parent.select(this, column);
+        return (SELF) this;
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param column 列
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Getter<T> column) {
+        return this.selectAndExpose(column, 1, null);
+    }
+
+    /**
+     * select 列，并在父级上select
+     *
+     * @param column column 列
+     * @param storey 列实体类的层级
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Getter<T> column, int storey) {
+        return this.selectAndExpose(column, storey, null);
     }
 
     public DatasetField $outerField(String columnName) {

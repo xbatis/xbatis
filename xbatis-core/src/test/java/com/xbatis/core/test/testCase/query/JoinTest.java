@@ -27,6 +27,7 @@ import com.xbatis.core.test.testCase.TestDataSource;
 import com.xbatis.core.test.vo.NestedTestVO;
 import com.xbatis.core.test.vo.SysUserJoinSelfVo;
 import db.sql.api.DbType;
+import db.sql.api.cmd.GetterFields;
 import db.sql.api.cmd.JoinMode;
 import db.sql.api.impl.cmd.Methods;
 import db.sql.api.impl.cmd.dbFun.FunctionInterface;
@@ -288,6 +289,33 @@ public class JoinTest extends BaseTest {
 
                     .list();
             assertEquals(2, list.size(), "from entity and join subquery");
+        }
+    }
+
+    @Test
+    public void joinSubQuery33() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUser> list = QueryChain.of(sysUserMapper)
+                    .from(SysUser.class)
+                    .innerJoin(SysUser::getRole_id, SysRole::getId)
+                    .innerJoin(SysUser::getRole_id, SysRole::getId, (query, subQuery) -> {
+                        subQuery.selectAndExpose(SysRole::getName, c -> c.as(SysUser::getUserName));
+                    })
+                    .innerJoin(SysUser::getRole_id, SysRole::getId, (query, subQuery, on) -> {
+                        subQuery.selectAndExpose(GetterFields.of(SysRole::getId, SysRole::getName), cs -> {
+                            return Methods.tpl("{0}", cs).as(SysUser::getRole_id);
+                        });
+                    })
+                    .eq(SysUser::getRole_id, 1)
+                    .list();
+            assertEquals(2, list.size(), "from entity and join subquery");
+            assertEquals(1, list.get(0).getRole_id(), "from entity and join subquery");
+            assertEquals(1, list.get(1).getRole_id(), "from entity and join subquery");
+            assertEquals("测试", list.get(1).getUserName(), "from entity and join subquery");
+            assertEquals("测试", list.get(1).getUserName(), "from entity and join subquery");
+            assertNull(list.get(0).getId(), "from entity and join subquery");
+            assertNull(list.get(1).getId(), "from entity and join subquery");
         }
     }
 

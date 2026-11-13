@@ -356,6 +356,18 @@ public abstract class AbstractQuery<SELF extends AbstractQuery<SELF, CMD_FACTORY
         return this.$().field(dataset, getter);
     }
 
+    protected <C extends Alias<C> & Cmd, DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> DATASET_FIELD $(IDataset<DATASET, DATASET_FIELD> dataset, C column) {
+        if (dataset instanceof AbstractSubQuery) {
+            if (column.getAlias() != null && !column.getAlias().isEmpty()) {
+                return (DATASET_FIELD) new DatasetField(dataset, column.getAlias());
+            } else if (column instanceof IDatasetField) {
+                return (DATASET_FIELD) new DatasetField(dataset, ((IDatasetField<?>) column).getName());
+            }
+            throw new IllegalArgumentException("未设置别名");
+        }
+        return (DATASET_FIELD) column;
+    }
+
     @Override
     public From $from(IDataset table) {
         if (this.from == null) {
@@ -493,6 +505,7 @@ public abstract class AbstractQuery<SELF extends AbstractQuery<SELF, CMD_FACTORY
         LambdaUtil.LambdaFieldInfo mainLambdaFieldInfo = LambdaUtil.getFieldInfo(mainOnGetter);
         Table mainTable = $.table(mainLambdaFieldInfo.getType(), mainTableStorey);
         AbstractSubQuery<?, ?> abstractSubQuery = (AbstractSubQuery<?, ?>) $.createDeepSubQuery(this);
+        abstractSubQuery.setParent(this);
         SELF THIS = (SELF) this;
         final int deepLevel = ++joinDeepLevel;
         this.join(mode, mainTable, abstractSubQuery, on -> {
