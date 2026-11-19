@@ -58,6 +58,26 @@ public final class ListMethodUtil {
     }
 
     public static <T> List<T> list(BasicMapper basicMapper, TableInfo tableInfo, Integer limit, Where where, Getter<T>[] selectFields) {
+        if (selectFields == null || selectFields.length == 0) {
+            return basicMapper.list(QueryUtil.buildSimpleDefaultSelectQuery(tableInfo, where, query -> {
+                if (Objects.nonNull(limit) && limit >= 0) {
+                    query.limit(limit);
+                    query.dbAdapt(((q, selector) -> {
+                        selector.when(DbType.SQL_SERVER, () -> {
+                            if (Objects.isNull(q.getOrderBy())) {
+                                if (tableInfo.getIdFieldInfos().isEmpty()) {
+                                    query.$select().top(limit);
+                                    query.removeLimit();
+                                } else {
+                                    tableInfo.getIdFieldInfos().forEach(item -> q.orderBy(q.$(tableInfo.getType(), item.getField().getName())));
+                                }
+                            }
+                        }).otherwise();
+                    }));
+                }
+            }));
+        }
+
         return basicMapper.list(QueryUtil.buildNoOptimizationQuery(tableInfo, where, query -> {
             QueryUtil.fillQueryDefault(query, tableInfo, selectFields);
             if (Objects.nonNull(limit) && limit >= 0) {

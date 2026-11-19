@@ -16,6 +16,8 @@ package cn.xbatis.core.sql.util;
 
 
 import cn.xbatis.core.db.reflect.TableInfo;
+import cn.xbatis.core.db.reflect.Tables;
+import cn.xbatis.core.sql.EntityDefaultSelectColumns;
 import cn.xbatis.core.sql.executor.BaseQuery;
 import cn.xbatis.core.sql.executor.Query;
 import db.sql.api.Getter;
@@ -28,6 +30,13 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public final class QueryUtil {
+
+    private static final ClassValue<EntityDefaultSelectColumns> DEFAULT_ENTITY_SELECT_COLUMNS = new ClassValue<EntityDefaultSelectColumns>() {
+        @Override
+        protected EntityDefaultSelectColumns computeValue(Class<?> type) {
+            return new EntityDefaultSelectColumns(Tables.get(type));
+        }
+    };
 
     public static <T, Q extends BaseQuery<Q, T>> void fillQueryDefault(Q q, TableInfo tableInfo) {
         fillQueryDefault(q, tableInfo, null);
@@ -127,5 +136,22 @@ public final class QueryUtil {
         query.optimizeOptions(OptimizeOptions::disableAll);
         return query;
     }
+
+    public static <T, Q extends BaseQuery<Q, T>> Q buildSimpleDefaultSelectQuery(TableInfo tableInfo, Where where) {
+        return buildSimpleDefaultSelectQuery(tableInfo, where, null);
+    }
+
+    public static <T, Q extends BaseQuery<Q, T>> Q buildSimpleDefaultSelectQuery(TableInfo tableInfo, Where where, Consumer<Q> consumer) {
+        Q query = buildQuery(tableInfo, where);
+        query.select(DEFAULT_ENTITY_SELECT_COLUMNS.get(tableInfo.getType()));
+        QueryUtil.fillQueryDefault(query, tableInfo);
+        query.setReturnType(tableInfo.getType());
+        query.optimizeOptions(OptimizeOptions::disableAll);
+        if (consumer != null) {
+            consumer.accept(query);
+        }
+        return query;
+    }
+
 
 }
