@@ -37,6 +37,7 @@ public final class ListMethodUtil {
 
     public static <T> List<T> listByIds(BasicMapper basicMapper, TableInfo tableInfo, Serializable[] ids, Getter<T>[] selectFields) {
         if (ids == null || ids.length == 0) {
+            return new ArrayList();
             return new ArrayList<>();
         }
         return listByIds(basicMapper, tableInfo, selectFields, where -> WhereUtil.appendIdsWhere(where, tableInfo, ids));
@@ -44,6 +45,7 @@ public final class ListMethodUtil {
 
     public static <T, ID extends Serializable> List<T> listByIds(BasicMapper basicMapper, TableInfo tableInfo, Collection<ID> ids, Getter<T>[] selectFields) {
         if (ids == null || ids.isEmpty()) {
+            return new ArrayList();
             return new ArrayList<>();
         }
         return listByIds(basicMapper, tableInfo, selectFields, where -> WhereUtil.appendIdsWhere(where, tableInfo, ids));
@@ -58,26 +60,6 @@ public final class ListMethodUtil {
     }
 
     public static <T> List<T> list(BasicMapper basicMapper, TableInfo tableInfo, Integer limit, Where where, Getter<T>[] selectFields) {
-        if (selectFields == null || selectFields.length == 0) {
-            return basicMapper.list(QueryUtil.buildSimpleDefaultSelectQuery(tableInfo, where, query -> {
-                if (Objects.nonNull(limit) && limit >= 0) {
-                    query.limit(limit);
-                    query.dbAdapt(((q, selector) -> {
-                        selector.when(DbType.SQL_SERVER, () -> {
-                            if (Objects.isNull(q.getOrderBy())) {
-                                if (tableInfo.getIdFieldInfos().isEmpty()) {
-                                    query.$select().top(limit);
-                                    query.removeLimit();
-                                } else {
-                                    tableInfo.getIdFieldInfos().forEach(item -> q.orderBy(q.$(tableInfo.getType(), item.getField().getName())));
-                                }
-                            }
-                        }).otherwise();
-                    }));
-                }
-            }));
-        }
-
         return basicMapper.list(QueryUtil.buildNoOptimizationQuery(tableInfo, where, query -> {
             QueryUtil.fillQueryDefault(query, tableInfo, selectFields);
             if (Objects.nonNull(limit) && limit >= 0) {
@@ -102,3 +84,4 @@ public final class ListMethodUtil {
         return basicMapper.list(QueryUtil.buildNoOptimizationQuery(tableInfo, q -> QueryUtil.fillQueryDefault(q, tableInfo, null)));
     }
 }
+

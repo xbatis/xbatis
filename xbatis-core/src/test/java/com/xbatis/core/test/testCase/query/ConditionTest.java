@@ -408,7 +408,6 @@ public class ConditionTest extends BaseTest {
             eqSysUser.setId(2);
             eqSysUser.setPassword("123456");
             eqSysUser.setRole_id(1);
-            eqSysUser.setUserName("test1");
             assertEquals(eqSysUser, sysUser, "notRightLike");
         }
     }
@@ -429,6 +428,7 @@ public class ConditionTest extends BaseTest {
             eqSysUser.setId(2);
             eqSysUser.setPassword("123456");
             eqSysUser.setRole_id(1);
+            eqSysUser.setUserName("test1");
             assertEquals(eqSysUser, sysUser, "notRightLike");
         }
     }

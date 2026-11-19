@@ -36,29 +36,17 @@ public final class GetMethodUtil {
 
     public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Serializable id, Getter<T>[] selectFields) {
         Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
-        BaseQuery<?, T> query;
-        if (selectFields == null || selectFields.length == 0) {
-            query = QueryUtil.buildSimpleDefaultSelectQuery(tableInfo, where);
-        } else {
-            query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> QueryUtil.fillQueryDefault(q, tableInfo, selectFields));
-        }
+        BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> QueryUtil.fillQueryDefault(q, tableInfo, selectFields));
         return basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
     }
 
     public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Class<T> targetType, Serializable id) {
         Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
-        BaseQuery<?, T> query;
-        if (tableInfo.getType() == targetType) {
-            //纯getById查询
-            query = QueryUtil.buildSimpleDefaultSelectQuery(tableInfo, where);
-        } else {
-            query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
-                SelectClassUtil.select(q, targetType);
-                QueryUtil.fillQueryDefault(q, tableInfo);
-                q.setReturnType(targetType);
-            });
-        }
-
+        BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
+            SelectClassUtil.select(q, targetType);
+            QueryUtil.fillQueryDefault(q, tableInfo);
+            q.setReturnType(targetType);
+        });
         return basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
     }
 
