@@ -15,11 +15,11 @@
 package cn.xbatis.core.mybatis.provider;
 
 
-import db.sql.api.CountSqlBuilderFlag;
+import db.sql.api.CountSqlBuilderContext;
 import db.sql.api.IDbType;
 import db.sql.api.SQLMode;
 
-public class MybatisCountSqlBuilderContext extends MybatisSqlBuilderContext implements CountSqlBuilderFlag {
+public class MybatisCountSqlBuilderContext extends MybatisSqlBuilderContext implements CountSqlBuilderContext {
 
     public MybatisCountSqlBuilderContext(IDbType dbType, SQLMode sqlMode) {
         super(dbType, sqlMode);
