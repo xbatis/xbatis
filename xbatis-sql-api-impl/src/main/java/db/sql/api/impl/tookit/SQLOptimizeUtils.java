@@ -338,11 +338,7 @@ public final class SQLOptimizeUtils {
             return query.sql(null, null, context, new StringBuilder(SQLOptimizeUtils.getStringBuilderCapacity(query.cmds())));
         }
         boolean optimizeOrderBy = optimizeOptions != null && optimizeOptions.isOptimizeOrderBy() != null ? optimizeOptions.isOptimizeOrderBy() : true;
-        Boolean optimizeJoin = optimizeOptions != null && optimizeOptions.isOptimizeJoin() != null ? optimizeOptions.isOptimizeJoin() : null;
-        if (optimizeJoin == null) {
-            //直接count查询 不优化left join
-            optimizeJoin = context instanceof CountSqlBuilderFlag ? false : true;
-        }
+        boolean optimizeJoin = optimizeOptions != null && optimizeOptions.isOptimizeJoin() != null ? optimizeOptions.isOptimizeJoin() : true;
         Map<Class, Set<Integer>> disableOptimizeJoinMap = optimizeOptions != null ? optimizeOptions.getDisableOptimizeJoinMap() : null;
         boolean optimizeCount = optimizeOptions != null && optimizeOptions.isOptimizeCount() != null ? optimizeOptions.isOptimizeCount() : true;
         return getOptimizedCountSql(query, context, optimizeOrderBy, optimizeJoin, disableOptimizeJoinMap, optimizeCount);
