@@ -33,6 +33,8 @@ public class EntityDefaultSelectColumns implements Cmd{
             return select;
         });
 
+        selectColumns.deleteCharAt(selectColumns.length() - 1);
+
         sqlBuilder.append(SqlConst.BLANK).append(selectColumns);
         return sqlBuilder;
     }
