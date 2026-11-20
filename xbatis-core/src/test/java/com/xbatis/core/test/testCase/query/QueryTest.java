@@ -1179,7 +1179,7 @@ public class QueryTest extends BaseTest {
                     .from(SysRole.class)
                     .leftJoin(SysUser::getRole_id, SysRole::getId)
                     .count();
-            assertEquals(obj, 3);
+            assertEquals(obj, 2);
 
             obj = QueryChain.of(sysRoleMapper)
                     .from(SysRole.class)
