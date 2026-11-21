@@ -81,21 +81,22 @@ public final class SelectClassUtil {
         return cmdList;
     }
 
-    public static boolean select(AbstractQuery query, Class clazz) {
+    public static List<Cmd> select(AbstractQuery query, Class clazz) {
         return select(query, clazz, 1);
     }
 
-    public static boolean select(AbstractQuery query, Class clazz, int storey) {
+    public static List<Cmd> select(AbstractQuery query, Class clazz, int storey) {
         List<Cmd> list = new ArrayList<>();
         query.select(buildSelect(query, clazz, storey, list, false));
-        return !list.isEmpty();
+        return list;
     }
 
-    public static void select(AbstractQuery query, int storey, Class[] entities) {
+    public static List<Cmd> select(AbstractQuery query, int storey, Class[] entities) {
         List<Cmd> list = new ArrayList<>();
         for (Class entity : entities) {
             buildSelect(query, entity, storey, list, false);
         }
         query.select(list);
+        return list;
     }
 }

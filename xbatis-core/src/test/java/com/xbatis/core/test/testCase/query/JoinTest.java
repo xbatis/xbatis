@@ -319,6 +319,25 @@ public class JoinTest extends BaseTest {
         }
     }
 
+    @Test
+    public void joinSubQuery44() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysRole> list = QueryChain.of(sysUserMapper)
+                    .from(SysUser.class)
+                    .innerJoin(SysUser::getRole_id, SysRole::getId)
+                    .innerJoin(SysUser::getRole_id, SysRole::getId, (query, subQuery) -> {
+                        subQuery.selectAndExpose(SysRole.class);
+                    })
+                    .eq(SysUser::getRole_id, 1)
+                    .returnType(SysRole.class)
+                    .list();
+            assertEquals(2, list.size(), "from entity and join subquery");
+            assertEquals(list.get(0).getId(), 1, "from entity and join subquery");
+            assertEquals(list.get(1).getId(), 1, "from entity and join subquery");
+        }
+    }
+
 
     @Test
     public void joinSelf2() {

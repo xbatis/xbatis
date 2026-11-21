@@ -21,10 +21,13 @@ import cn.xbatis.core.sql.util.WhereUtil;
 import db.sql.api.Cmd;
 import db.sql.api.Getter;
 import db.sql.api.cmd.ICmdFactory;
+import db.sql.api.cmd.basic.Alias;
 import db.sql.api.cmd.basic.IDataset;
 import db.sql.api.cmd.basic.IDatasetField;
 import db.sql.api.cmd.basic.IOrderByDirection;
 import db.sql.api.cmd.listener.SQLListener;
+import db.sql.api.impl.cmd.basic.DatasetField;
+import db.sql.api.impl.cmd.executor.AbstractQuery;
 import db.sql.api.impl.cmd.executor.AbstractSubQuery;
 import db.sql.api.impl.cmd.struct.Where;
 
@@ -101,6 +104,39 @@ public abstract class BaseSubQuery<Q extends BaseSubQuery<Q>> extends AbstractSu
     @Override
     public List<SQLListener> getSQLListeners() {
         return XbatisGlobalConfig.getSQLListeners();
+    }
+
+
+    static <DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> void doSelectAndExpose(AbstractQuery<?, ?> query, DATASET dataset, Cmd column) {
+        if (column instanceof Alias) {
+            Alias<?> alias = (Alias) column;
+            if (alias.getAlias() != null) {
+                query.select(new DatasetField(dataset, alias.getAlias()));
+                return;
+            }
+        }
+
+        if (column instanceof IDatasetField) {
+            IDatasetField datasetField = (IDatasetField) column;
+            query.select(new DatasetField(dataset, datasetField.getName()));
+            return;
+        }
+
+        throw new IllegalArgumentException("Not support");
+    }
+
+    @Override
+    public <T> Q selectAndExpose(Class<T> clazz) {
+        return this.selectAndExpose(clazz, 1);
+    }
+
+    @Override
+    public <T> Q selectAndExpose(Class<T> clazz, int storey) {
+        List<Cmd> cmds = SelectClassUtil.select(this, clazz, storey);
+        for (Cmd cmd : cmds) {
+            doSelectAndExpose(this.parent, (IDataset) this, cmd);
+        }
+        return (Q) this;
     }
 
     /**************以下为去除警告************/

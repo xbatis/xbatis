@@ -21,7 +21,6 @@ import db.sql.api.cmd.GetterField;
 import db.sql.api.cmd.basic.Alias;
 import db.sql.api.cmd.basic.IDataset;
 import db.sql.api.cmd.basic.IDatasetField;
-import db.sql.api.cmd.executor.IQuery;
 import db.sql.api.cmd.executor.ISubQuery;
 import db.sql.api.impl.cmd.CmdFactory;
 import db.sql.api.impl.cmd.basic.DatasetField;
@@ -67,7 +66,7 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
 
     protected String alias;
 
-    protected IQuery parent;
+    protected AbstractQuery<?, ?> parent;
 
     public AbstractSubQuery(CMD_FACTORY $) {
         super($);
@@ -77,7 +76,7 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
         super(where);
     }
 
-    public void setParent(IQuery parent) {
+    public void setParent(AbstractQuery parent) {
         this.parent = parent;
     }
 
@@ -104,6 +103,29 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
     @Override
     protected <DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> DATASET_FIELD $(IDataset<DATASET, DATASET_FIELD> dataset, String columnName) {
         return super.$(dataset, columnName);
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param clazz 类；实体或VO类
+     * @param <T>   实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Class<T> clazz) {
+        throw new IllegalArgumentException("Not support");
+    }
+
+    /**
+     * select 列，并在父级上select；就是同时父查询也select的意思
+     *
+     * @param clazz  类；实体或VO类
+     * @param storey 层级
+     * @param <T>    实体类型
+     * @return
+     */
+    public <T> SELF selectAndExpose(Class<T> clazz, int storey) {
+        throw new IllegalArgumentException("Not support");
     }
 
     /**
@@ -143,7 +165,6 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
      *
      * @param column 列
      * @param when   是否有效
-     * @param f      函数;输入是外层列，输出是一个Cmd
      * @param storey 列实体类的层级
      * @param <T>    实体类型
      * @return
@@ -316,6 +337,7 @@ public abstract class AbstractSubQuery<SELF extends AbstractSubQuery<SELF, CMD_F
                         return new DatasetField(root, df.getAlias() == null || df.getAlias().isEmpty() ? df.getName() : df.getAlias());
                     }
                 }
+
                 //如果是子查询字段，则从深度继续查找
                 if (df.getTable() instanceof AbstractSubQuery) {
                     AbstractSubQuery subQuery2 = (AbstractSubQuery) df.getTable();

@@ -165,7 +165,7 @@ public class QueryChain<T> extends BaseQuery<QueryChain<T>, T> {
             } else {
                 boolean hasSetSelect = false;
                 if (Objects.nonNull(this.returnType)) {
-                    hasSetSelect = SelectClassUtil.select(this, this.returnType);
+                    hasSetSelect = !SelectClassUtil.select(this, this.returnType).isEmpty();
                 }
                 if (!hasSetSelect) {
                     this.select(getEntityType());
