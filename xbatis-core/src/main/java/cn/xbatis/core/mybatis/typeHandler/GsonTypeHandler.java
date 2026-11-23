@@ -22,7 +22,7 @@ import java.util.Objects;
 
 public class GsonTypeHandler extends AbstractJsonTypeHandler {
 
-    private volatile static Gson GSON;
+    private static Gson GSON = new Gson();
 
     protected TypeToken typeToken;
 
@@ -37,9 +37,6 @@ public class GsonTypeHandler extends AbstractJsonTypeHandler {
     }
 
     public static Gson getGson() {
-        if (null == GSON) {
-            GSON = new Gson();
-        }
         return GSON;
     }
 
