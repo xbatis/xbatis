@@ -24,13 +24,12 @@ public class ForyJsonTypeHandler extends AbstractJsonTypeHandler {
     private static ForyJson FORY_JSON = ForyJson.builder().build();
     protected TypeRef typeRef;
 
-    public ForyJsonTypeHandler(Type type) {
-        super(type);
-        typeRef = TypeRef.of(getType());
+    public ForyJsonTypeHandler(Class clazz) {
+        this((Type) clazz);
     }
 
-    public ForyJsonTypeHandler(Class clazz) {
-        super(clazz);
+    public ForyJsonTypeHandler(Type type) {
+        super(type);
         typeRef = TypeRef.of(getType());
     }
 

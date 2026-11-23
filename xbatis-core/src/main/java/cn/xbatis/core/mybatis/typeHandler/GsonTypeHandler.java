@@ -26,13 +26,12 @@ public class GsonTypeHandler extends AbstractJsonTypeHandler {
 
     protected TypeToken typeToken;
 
-    public GsonTypeHandler(Type type) {
-        super(type);
-        typeToken = TypeToken.get(this.getType());
+    public GsonTypeHandler(Class clazz) {
+        this((Type) clazz);
     }
 
-    public GsonTypeHandler(Class clazz) {
-        super(clazz);
+    public GsonTypeHandler(Type type) {
+        super(type);
         typeToken = TypeToken.get(this.getType());
     }
 
