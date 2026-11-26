@@ -67,6 +67,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private final Map<FetchInfo, Map<Object, List<Object>>> singleFetchCache = new HashMap<>();
     // 新增一个实例字段，按 fetchInfo 的 fetchKey 缓存该 fetch 对应的固定 where sql 片段
     private final Map<String, String> fetchWhereSqlCache = new HashMap<>();
+    private final Map<String, Object> defaultValueContext = new HashMap<>();
     private BasicMapper basicMapper;
     private Map<Class, List<FetchInfo>> filteredFetchInfosMap;
     //Fetch 信息
@@ -83,7 +84,6 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private Map<Class, List<PutValueInfo>> putValueInfoMap;
     private Map<String, Object> putValueSessionCache;
     private Map<Class, List<CreatedEventInfo>> createdEventInfos;
-    private final Map<String, Object> defaultValueContext = new HashMap<>();
     private Boolean hasFetchMatchColumn;
     private IDbType dbType;
 

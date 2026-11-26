@@ -55,12 +55,6 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
     public final static String CURRENT_DB_TYPE_METHOD_NAME = "getCurrentDbType";
 
     public final static String WITH_SQL_SESSION_METHOD_NAME = "withSqlSession";
-
-    protected final SqlSession sqlSession;
-    protected final Class<T> mapperInterface;
-    private final List<MethodInterceptor> interceptors = XbatisGlobalConfig.getMapperMethodInterceptors();
-    protected Map<ShareVariableName, Object> shareVariables = new HashMap<>();
-
     private static final int PARAM_NAME_RESOLVER_CONSTRUCTOR_PARAM_CNT;
     private static final Constructor<?> PARAM_NAME_RESOLVER_CONSTRUCTOR;
 
@@ -81,6 +75,11 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
         PARAM_NAME_RESOLVER_CONSTRUCTOR = constructor;
         PARAM_NAME_RESOLVER_CONSTRUCTOR_PARAM_CNT = paramCnt;
     }
+
+    protected final SqlSession sqlSession;
+    protected final Class<T> mapperInterface;
+    private final List<MethodInterceptor> interceptors = XbatisGlobalConfig.getMapperMethodInterceptors();
+    protected Map<ShareVariableName, Object> shareVariables = new HashMap<>();
 
 
     public BaseMapperProxy(SqlSession sqlSession, Class<T> mapperInterface, Map methodCache) {

@@ -58,6 +58,24 @@ public abstract class BaseSubQuery<Q extends BaseSubQuery<Q>> extends AbstractSu
         this.alias = alias;
     }
 
+    static <DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> void doSelectAndExpose(AbstractQuery<?, ?> query, DATASET dataset, Cmd column) {
+        if (column instanceof Alias) {
+            Alias<?> alias = (Alias) column;
+            if (alias.getAlias() != null) {
+                query.select(new DatasetField(dataset, alias.getAlias()));
+                return;
+            }
+        }
+
+        if (column instanceof IDatasetField) {
+            IDatasetField datasetField = (IDatasetField) column;
+            query.select(new DatasetField(dataset, datasetField.getName()));
+            return;
+        }
+
+        throw new IllegalArgumentException("Not support");
+    }
+
     @Override
     protected void initCmdSorts(Map<Class<? extends Cmd>, Integer> cmdSorts) {
         super.initCmdSorts(cmdSorts);
@@ -105,25 +123,6 @@ public abstract class BaseSubQuery<Q extends BaseSubQuery<Q>> extends AbstractSu
     @Override
     public List<SQLListener> getSQLListeners() {
         return XbatisGlobalConfig.getSQLListeners();
-    }
-
-
-    static <DATASET extends IDataset<DATASET, DATASET_FIELD>, DATASET_FIELD extends IDatasetField<DATASET_FIELD>> void doSelectAndExpose(AbstractQuery<?, ?> query, DATASET dataset, Cmd column) {
-        if (column instanceof Alias) {
-            Alias<?> alias = (Alias) column;
-            if (alias.getAlias() != null) {
-                query.select(new DatasetField(dataset, alias.getAlias()));
-                return;
-            }
-        }
-
-        if (column instanceof IDatasetField) {
-            IDatasetField datasetField = (IDatasetField) column;
-            query.select(new DatasetField(dataset, datasetField.getName()));
-            return;
-        }
-
-        throw new IllegalArgumentException("Not support");
     }
 
     @Override

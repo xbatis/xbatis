@@ -245,7 +245,7 @@ public class XbatisMapperRegistry extends MapperRegistry {
 
     @Override
     public void addMappers(String packageName) {
-        this.addMappers(packageName,Object.class);
+        this.addMappers(packageName, Object.class);
     }
 
     @Override
