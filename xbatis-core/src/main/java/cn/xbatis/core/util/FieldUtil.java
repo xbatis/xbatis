@@ -32,10 +32,6 @@ public final class FieldUtil {
             return false;
         }
 
-        if (Modifier.isFinal(mod)) {
-            return false;
-        }
-
         if (Modifier.isTransient(mod)) {
             return false;
         }
