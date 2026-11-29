@@ -119,15 +119,17 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
 
         try {
             shareVariables.put(ShareVariableName.MAPPER_METHOD_INTERCEPTED, true);
-
-            if (method.getDeclaringClass().getPackage().getName().startsWith("java.")) {
-                //java 自带方法
-                return this.doInvoke(proxy, method, args);
-            }
-
-            if (method.getDeclaringClass().getPackage().getName().startsWith(BaseMapper.class.getPackage().getName()) && !XbatisGlobalConfig.isEnableInterceptOfficialMapperMethod()) {
-                //xbatis mapper官方方法且未开启官方方法拦截开关
-                return this.doInvoke(proxy, method, args);
+            Package pg = method.getDeclaringClass().getPackage();
+            if (pg != null) {
+                String packageName = pg.getName();
+                if (packageName.startsWith("java.")) {
+                    //java 自带方法
+                    return this.doInvoke(proxy, method, args);
+                }
+                if (packageName.startsWith(BaseMapper.class.getPackage().getName()) && !XbatisGlobalConfig.isEnableInterceptOfficialMapperMethod()) {
+                    //xbatis mapper官方方法且未开启官方方法拦截开关
+                    return this.doInvoke(proxy, method, args);
+                }
             }
 
             MethodInvocation methodInvocation = new MethodInvocation(interceptors, proxy, method, args, () -> {

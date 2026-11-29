@@ -724,6 +724,9 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         } else if (shouldApplyAutomaticMappings(resultMap, false)) {
             return createByConstructorSignature(rsw, resultMap, columnPrefix, resultType, constructorArgTypes,
                     constructorArgs);
+        } else if (!metaType.hasDefaultConstructor()) {
+            return createByConstructorSignature(rsw, resultMap, columnPrefix, resultType, constructorArgTypes,
+                    constructorArgs);
         }
         throw new ExecutorException("Do not know how to create an instance of " + resultType);
     }

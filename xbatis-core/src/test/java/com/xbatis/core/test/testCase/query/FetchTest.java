@@ -800,5 +800,25 @@ public class FetchTest extends BaseTest {
         }
     }
 
+    @Test
+    public void fetchByProperty2Test() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysRoleFinalFieldVO> list = QueryChain.of(sysUserMapper)
+                    .select(SysRoleFinalFieldVO.class)
+                    .from(SysRole.class)
+                    .eq(SysRole::getId, 1)
+                    .returnType(SysRoleFinalFieldVO.class)
+                    .list();
+            System.out.println(list);
+            assertEquals("测试", list.get(0).getB());
+            assertEquals(list.get(0).getA(), 1);
+            assertNotNull(list.get(0).getUsers());
+            assertEquals(2, list.get(0).getUsers().size());
 
+            assertEquals(2, list.get(0).getUsers().get(0).getId());
+            assertEquals(3, list.get(0).getUsers().get(1).getId());
+
+        }
+    }
 }

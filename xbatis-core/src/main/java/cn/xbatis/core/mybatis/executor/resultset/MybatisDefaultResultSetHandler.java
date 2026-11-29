@@ -200,7 +200,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         if (Objects.isNull(rowValue)) {
             return;
         }
-        if (!rowValue.getClass().isAssignableFrom(returnType)) {
+        if (!returnType.isAssignableFrom(rowValue.getClass())) {
             return;
         }
         onRowEvent.accept(rowValue);
