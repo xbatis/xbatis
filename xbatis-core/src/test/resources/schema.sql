@@ -345,6 +345,7 @@ values (1, 2, 3),
        (0, 2, 3),
        (null, 2, 3);
 
+drop table if exists role;
 
 CREATE TABLE IF NOT EXISTS role
 (

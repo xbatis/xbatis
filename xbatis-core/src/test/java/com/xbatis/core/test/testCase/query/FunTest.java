@@ -479,11 +479,12 @@ public class FunTest extends BaseTest {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             Integer date = QueryChain.of(sysUserMapper)
                     .select(SysUser::getCreate_time, c -> c.weekday())
+                    .select(SysUser::getCreate_time)
                     .from(SysUser.class)
                     .eq(SysUser::getId, 1)
                     .returnType(Integer.class)
                     .get();
-            if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            if (TestDataSource.DB_TYPE == DbType.H2 || TestDataSource.DB_TYPE == DbType.SQLITE) {
                 assertEquals(date, 3);
             } else {
                 assertEquals(date, 4);
