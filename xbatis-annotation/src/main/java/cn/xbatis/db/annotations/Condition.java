@@ -100,6 +100,7 @@ public @interface Condition {
         ILIKE,
         NOT_ILIKE,
         BETWEEN,
+        NOT_BETWEEN,
         // boolean 或 0 1表达
         NULL,
         // boolean 或 0 1表达

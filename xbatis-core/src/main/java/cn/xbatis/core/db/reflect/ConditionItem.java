@@ -23,12 +23,10 @@ import db.sql.api.impl.cmd.basic.TableField;
 import db.sql.api.impl.cmd.struct.ConditionChain;
 import lombok.Data;
 
+import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collection;
-import java.util.Date;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Data
@@ -184,6 +182,14 @@ public class ConditionItem {
                     conditionChain.in(tableField, (Collection) value);
                 } else if (value instanceof Object[]) {
                     conditionChain.in(tableField, (Object[]) value);
+                } else if (value.getClass().isArray()) {
+                    int length = Array.getLength(value);
+                    List list = new ArrayList<>(length);
+                    for (int i = 0; i < length; i++) {
+                        Object element = Array.get(value, i);
+                        list.add(element);
+                    }
+                    conditionChain.in(tableField, list);
                 } else {
                     conditionChain.eq(tableField, value);
                 }
@@ -194,6 +200,14 @@ public class ConditionItem {
                     conditionChain.notIn(tableField, (Collection) value);
                 } else if (value instanceof Object[]) {
                     conditionChain.notIn(tableField, (Object[]) value);
+                } else if (value.getClass().isArray()) {
+                    int length = Array.getLength(value);
+                    List list = new ArrayList<>(length);
+                    for (int i = 0; i < length; i++) {
+                        Object element = Array.get(value, i);
+                        list.add(element);
+                    }
+                    conditionChain.in(tableField, list);
                 } else {
                     conditionChain.ne(tableField, value);
                 }
@@ -258,11 +272,29 @@ public class ConditionItem {
                 } else if (value instanceof Collection) {
                     Collection list = (Collection) value;
                     array = list.toArray();
+                } else if (value.getClass().isArray()) {
+                    array = new Object[]{Array.get(value, 0), Array.get(value, 1)};
                 } else {
                     throw new RuntimeException("Not support type : " + value.getClass());
                 }
 
                 conditionChain.between(tableField, array[0], annotation != null && annotation.toEndDayTime() ? toEndDayTime(array[1]) : array[1]);
+                break;
+            }
+
+            case NOT_BETWEEN: {
+                Object[] array;
+                if (value instanceof Object[]) {
+                    array = (Object[]) value;
+                } else if (value instanceof Collection) {
+                    Collection list = (Collection) value;
+                    array = list.toArray();
+                } else if (value.getClass().isArray()) {
+                    array = new Object[]{Array.get(value, 0), Array.get(value, 1)};
+                } else {
+                    throw new RuntimeException("Not support type : " + value.getClass());
+                }
+                conditionChain.notBetween(tableField, array[0], annotation != null && annotation.toEndDayTime() ? toEndDayTime(array[1]) : array[1]);
                 break;
             }
 
