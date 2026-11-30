@@ -75,10 +75,13 @@ public class MybatisSelectKeyGenerator extends SelectKeyGenerator {
     protected void generatedKeys(Executor executor, MappedStatement ms, SetIdMethod setIdMethod) throws SQLException {
         final Configuration configuration = ms.getConfiguration();
         Executor keyExecutor = configuration.newExecutor(executor.getTransaction(), ExecutorType.SIMPLE);
-        for (int i = 0; i < setIdMethod.getInsertSize(); i++) {
-            setIdMethod.setId(getId(keyExecutor, setIdMethod, i).get(0), i);
+        try {
+            for (int i = 0; i < setIdMethod.getInsertSize(); i++) {
+                setIdMethod.setId(getId(keyExecutor, setIdMethod, i).get(0), i);
+            }
+        } finally {
+            keyExecutor.close(false);
         }
-        keyExecutor.close(false);
     }
 
     protected List<Object> getId(Executor keyExecutor, SetIdMethod setIdMethod, int index) throws SQLException {

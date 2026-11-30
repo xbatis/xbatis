@@ -36,6 +36,8 @@ public class Case extends BasicFunction<Case> {
 
     private final List<Cmd> values = new ArrayList<>(3);
 
+    private Cmd else_;
+
     public Case() {
         super(CASE, null);
     }
@@ -85,7 +87,7 @@ public class Case extends BasicFunction<Case> {
     }
 
     public Case else_(Cmd then) {
-        values.add(then);
+        else_ = then;
         return this;
     }
 
@@ -98,24 +100,26 @@ public class Case extends BasicFunction<Case> {
         sqlBuilder.append(SqlConst.BRACKET_LEFT).append(operator);
 
         for (Cmd item : values) {
-            if (!(item instanceof CaseWhen)) {
-                sqlBuilder.append(SqlConst.ELSE);
-                if (context.getDbType() == DbType.DB2 && item instanceof BasicValue) {
-                    //没办法 DB2 数据库 ELSE 部分不支持 ?
-                    BasicValue basicValue = (BasicValue) item;
-                    Object value = basicValue.getFinalValue();
-                    if (value instanceof Number) {
-                        sqlBuilder.append(value);
-                    } else {
-                        if (value != null) {
-                            SqlInjectionUtils.check(value.toString());
-                        }
-                        sqlBuilder.append("'").append(value).append("'");
-                    }
-                    continue;
-                }
-            }
             sqlBuilder = item.sql(module, this, context, sqlBuilder);
+        }
+        if (this.else_ != null) {
+            sqlBuilder.append(SqlConst.ELSE);
+            if (context.getDbType() == DbType.DB2 && this.else_ instanceof BasicValue) {
+                //没办法 DB2 数据库 ELSE 部分不支持 ?
+                BasicValue basicValue = (BasicValue) this.else_;
+                Object value = basicValue.getFinalValue();
+                if (value instanceof Number) {
+                    sqlBuilder.append(value);
+                } else {
+                    if (value == null) {
+                        throw new IllegalArgumentException();
+                    }
+                    SqlInjectionUtils.check(value.toString());
+                    sqlBuilder.append("'").append(value).append("'");
+                }
+            } else {
+                this.else_.sql(module, this, context, sqlBuilder);
+            }
         }
         sqlBuilder.append(SqlConst.END);
         sqlBuilder.append(SqlConst.BRACKET_RIGHT);

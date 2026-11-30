@@ -20,7 +20,7 @@ import db.sql.api.impl.cmd.basic.NULL;
 import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
 
-public class IsNull extends BaseCondition<IsNotNull, Cmd, NULL> {
+public class IsNull extends BaseCondition<IsNull, Cmd, NULL> {
 
     private final Cmd field;
 

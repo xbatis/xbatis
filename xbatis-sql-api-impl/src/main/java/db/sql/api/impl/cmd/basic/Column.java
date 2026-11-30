@@ -60,7 +60,7 @@ public class Column extends AbstractDatasetField<Column> {
             //支持字符串列；需要含有“别名.xx"的情况
             IDataset dataset = (IDataset) cmd;
             if (dataset.getAlias() != null && !dataset.getAlias().isEmpty()) {
-                return getName().contains(dataset.getAlias() + ".");
+                return getName().equals(dataset.getAlias() + ".");
             }
         }
 
