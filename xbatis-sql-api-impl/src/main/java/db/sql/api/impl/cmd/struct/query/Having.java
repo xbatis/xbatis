@@ -41,24 +41,34 @@ public class Having implements IHaving<Having> {
     }
 
     public Having and(Function<CmdFactory, Condition> f) {
-        conditionBlocks.add(new ConditionBlock(Connector.AND, f.apply(this.cmdFactory)));
+        Condition condition = f.apply(this.cmdFactory);
+        if (condition != null) {
+            conditionBlocks.add(new ConditionBlock(Connector.AND, f.apply(this.cmdFactory)));
+        }
         return this;
     }
 
     @Override
     public Having and(ICondition condition) {
-        conditionBlocks.add(new ConditionBlock(Connector.AND, condition));
+        if (condition != null) {
+            conditionBlocks.add(new ConditionBlock(Connector.AND, condition));
+        }
         return this;
     }
 
     public Having or(Function<CmdFactory, Condition> f) {
-        conditionBlocks.add(new ConditionBlock(Connector.OR, f.apply(this.cmdFactory)));
+        Condition condition = f.apply(this.cmdFactory);
+        if (condition != null) {
+            conditionBlocks.add(new ConditionBlock(Connector.OR, condition));
+        }
         return this;
     }
 
     @Override
     public Having or(ICondition condition) {
-        conditionBlocks.add(new ConditionBlock(Connector.OR, condition));
+        if (condition != null) {
+            conditionBlocks.add(new ConditionBlock(Connector.OR, condition));
+        }
         return this;
     }
 
