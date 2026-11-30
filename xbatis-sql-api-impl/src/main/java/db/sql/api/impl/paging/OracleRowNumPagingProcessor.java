@@ -20,9 +20,9 @@ import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.basic.Alias;
 import db.sql.api.cmd.basic.IDatasetField;
 import db.sql.api.cmd.executor.IQuery;
+import db.sql.api.cmd.struct.ILimit;
 import db.sql.api.impl.cmd.condition.In;
 import db.sql.api.impl.cmd.condition.NotIn;
-import db.sql.api.impl.cmd.struct.Limit;
 import db.sql.api.impl.cmd.struct.update.UpdateSet;
 import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
@@ -33,7 +33,7 @@ public class OracleRowNumPagingProcessor implements IPagingProcessor {
 
     @Override
     public StringBuilder buildPagingSQL(SqlBuilderContext context, Cmd module, Cmd parent
-            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, Limit limit) {
+            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, ILimit limit) {
         if (parentSQL == null) {
             parentSQL = new StringBuilder(200);
         }
@@ -43,7 +43,7 @@ public class OracleRowNumPagingProcessor implements IPagingProcessor {
         return parentSQL;
     }
 
-    public StringBuilder sql(SqlBuilderContext sqlBuilderContext, Cmd parent, IQuery query, StringBuilder sql, Limit limit) {
+    public StringBuilder sql(SqlBuilderContext sqlBuilderContext, Cmd parent, IQuery query, StringBuilder sql, ILimit limit) {
         String alias = null;
         if (query instanceof Alias) {
             alias = ((Alias) query).getAlias();

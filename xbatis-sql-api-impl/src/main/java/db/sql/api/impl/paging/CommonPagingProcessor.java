@@ -16,7 +16,7 @@ package db.sql.api.impl.paging;
 
 import db.sql.api.*;
 import db.sql.api.cmd.executor.IQuery;
-import db.sql.api.impl.cmd.struct.Limit;
+import db.sql.api.cmd.struct.ILimit;
 import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
 
@@ -26,7 +26,7 @@ public class CommonPagingProcessor implements IPagingProcessor {
 
     @Override
     public StringBuilder buildPagingSQL(SqlBuilderContext context, Cmd module, Cmd parent
-            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, Limit limit) {
+            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, ILimit limit) {
         if (parentSQL == null) {
             parentSQL = new StringBuilder(200);
         }
@@ -36,7 +36,7 @@ public class CommonPagingProcessor implements IPagingProcessor {
         return parentSQL;
     }
 
-    private StringBuilder sql(SqlBuilderContext sqlBuilderContext, Cmd module, Cmd parent, IQuery query, StringBuilder parentSQL, Limit limit) {
+    private StringBuilder sql(SqlBuilderContext sqlBuilderContext, Cmd module, Cmd parent, IQuery query, StringBuilder parentSQL, ILimit limit) {
         IDbType dbType = sqlBuilderContext.getDbType();
 
         if (dbType.getDbModel() == DbModel.ORACLE || dbType == DbType.SQL_SERVER || dbType == DbType.ORACLE) {

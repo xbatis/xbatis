@@ -17,7 +17,7 @@ package db.sql.api.impl.paging;
 import db.sql.api.Cmd;
 import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.executor.IQuery;
-import db.sql.api.impl.cmd.struct.Limit;
+import db.sql.api.cmd.struct.ILimit;
 
 import java.util.List;
 
@@ -36,5 +36,5 @@ public interface IPagingProcessor {
      * @return 包含分页的SQL
      */
     StringBuilder buildPagingSQL(SqlBuilderContext sqlBuilderContext, Cmd module, Cmd parent
-            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, Limit limit);
+            , IQuery query, StringBuilder parentSQL, List<Cmd> beforeCmds, List<Cmd> afterCmds, ILimit limit);
 }

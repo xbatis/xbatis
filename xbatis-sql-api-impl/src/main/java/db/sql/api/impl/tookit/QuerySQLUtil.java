@@ -18,7 +18,6 @@ import db.sql.api.Cmd;
 import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.executor.IQuery;
 import db.sql.api.cmd.struct.ILimit;
-import db.sql.api.impl.cmd.struct.Limit;
 import db.sql.api.impl.paging.PagingProcessorFactory;
 import db.sql.api.tookit.CmdUtils;
 
@@ -34,11 +33,11 @@ public class QuerySQLUtil {
         List<Cmd> before = new ArrayList<>();
         List<Cmd> after = new ArrayList<>();
         boolean findLimit = false;
-        Limit limit = null;
+        ILimit limit = null;
         for (Cmd cmd : cmdList) {
             if (cmd instanceof ILimit) {
                 findLimit = true;
-                limit = (Limit) cmd;
+                limit = (ILimit) cmd;
                 if (limit.getLimit() < 0) {
                     findLimit = false;
                 }
@@ -53,7 +52,7 @@ public class QuerySQLUtil {
 
         if (!findLimit) {
             //没有分页
-            return CmdUtils.join(null, query, context, parentSql, before);
+            return CmdUtils.join(module, query, context, parentSql, before);
         }
         return PagingProcessorFactory.getProcessor(context.getDbType()).buildPagingSQL(context, module, parent, query, parentSql, before, after, limit);
     }
