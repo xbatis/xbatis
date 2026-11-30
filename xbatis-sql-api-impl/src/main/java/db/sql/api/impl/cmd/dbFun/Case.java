@@ -34,7 +34,7 @@ import static db.sql.api.impl.tookit.SqlConst.CASE;
 
 public class Case extends BasicFunction<Case> {
 
-    private final List<Cmd> values = new ArrayList<>(3);
+    private final List<CaseWhen> values = new ArrayList<>(3);
 
     private Cmd else_;
 
@@ -99,7 +99,7 @@ public class Case extends BasicFunction<Case> {
     public StringBuilder functionSql(Cmd module, Cmd parent, SqlBuilderContext context, StringBuilder sqlBuilder) {
         sqlBuilder.append(SqlConst.BRACKET_LEFT).append(operator);
 
-        for (Cmd item : values) {
+        for (CaseWhen item : values) {
             sqlBuilder = item.sql(module, this, context, sqlBuilder);
         }
         if (this.else_ != null) {
