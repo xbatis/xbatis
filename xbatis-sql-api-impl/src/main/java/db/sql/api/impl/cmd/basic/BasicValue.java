@@ -90,24 +90,24 @@ public class BasicValue extends AbstractField<BasicValue> {
         } else {
             if (module instanceof ISelect && context.getDbType() == DbType.DB2) {
                 String castType;
-                if (value instanceof Date || value instanceof ChronoLocalDate) {
+                if (originValue instanceof Date || originValue instanceof ChronoLocalDate) {
                     castType = "DATE";
-                } else if (value instanceof Byte || value instanceof Short) {
+                } else if (originValue instanceof Byte || originValue instanceof Short) {
                     castType = "SMALLINT";
-                } else if (value instanceof Integer) {
+                } else if (originValue instanceof Integer) {
                     castType = "INTEGER";
-                } else if (value instanceof Long) {
+                } else if (originValue instanceof Long) {
                     castType = "BIGINT";
-                } else if (value instanceof Float || value instanceof Double || value instanceof BigDecimal) {
+                } else if (originValue instanceof Float || originValue instanceof Double || originValue instanceof BigDecimal) {
                     castType = "DECIMAL(20,6)";
-                } else if (value instanceof Boolean) {
+                } else if (originValue instanceof Boolean) {
                     castType = "BOOLEAN";
                 } else {
                     castType = "VARCHAR";
                 }
                 sqlBuilder.append("CAST(").append(context.addParam(originValue)).append(" AS " + castType + ")");
             } else {
-                sqlBuilder.append(context.addParam(value));
+                sqlBuilder.append(context.addParam(originValue));
             }
         }
 
