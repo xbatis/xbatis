@@ -53,7 +53,7 @@ public class PreparedSQLSqlSource implements SqlSource {
 
         IDbType dbType = MappedStatementUtil.getDbType(configuration, parameterObject, null);
         preparedContext.setDbType(dbType);
-        return new BoundSql(this.configuration, preparedContext.getSql(), Collections.singletonList(new ParameterMapping
+        return new DbTypeBoundSql(dbType, this.configuration, preparedContext.getSql(), Collections.singletonList(new ParameterMapping
                 .Builder(configuration, "xbatis", String.class)
                 .build()), parameterObject);
     }

@@ -94,14 +94,12 @@ public class ResultMapWrapper {
             ResultMapping newItem = item;
             TypeHandler<?> typeHandler = item.getTypeHandler();
             if (typeHandler instanceof GenericTypeHandler) {
-
-
                 Optional<Field> fieldOptional = FieldUtil.getFields(resultMap.getType())
                         .stream().filter(i -> i.getName().equals(item.getProperty()))
                         .findFirst();
 
                 if (!fieldOptional.isPresent()) {
-                    throw new RuntimeException("class " + resultMap.getType() + " can't found property " + item.getProperty());
+                    return item;
                 }
 
 

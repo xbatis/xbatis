@@ -24,6 +24,7 @@ import db.sql.api.cmd.struct.query.IOrderBy;
 import db.sql.api.cmd.struct.query.ISelect;
 import db.sql.api.cmd.struct.query.Withs;
 import db.sql.api.impl.cmd.condition.In;
+import db.sql.api.impl.cmd.condition.NotIn;
 import db.sql.api.impl.cmd.struct.Limit;
 import db.sql.api.impl.cmd.struct.update.UpdateSet;
 import db.sql.api.impl.tookit.SqlConst;
@@ -64,7 +65,7 @@ public class SQLServerRowNumberOverPagingProcessor implements IPagingProcessor {
         sql.append("SELECT TOP ").append(limit.getLimit()).append(" ");
 
         boolean handlerSelect = false;
-        if (parent != null && (parent instanceof In || parent instanceof UpdateSet)) {
+        if (parent != null && (parent instanceof In || parent instanceof NotIn || parent instanceof UpdateSet)) {
             //假如是在in条件里
             List<Cmd> selectFields = query.getSelect().getSelectField();
             if (selectFields.size() == 1) {

@@ -59,7 +59,7 @@ public class MultiRowInTest extends BaseTest {
                     //多列in操作，针对list里是实体类的方式
                     .in(list, MultiPk::getId1, MultiPk::getId2)
                     //多列in操作，针对list里非实体类的方式
-                    .and(getters(MultiPk::getId1, MultiPk::getId2), cs -> row(cs).in(rowValues(list, MultiPk::getId1, MultiPk::getId2)))
+                    .and(getters(MultiPk::getId1, MultiPk::getId2), cs -> row(cs).in(rowValues(list, false, MultiPk::getId1, MultiPk::getId2)))
                     .list();
 
             assertEquals(list, list2);

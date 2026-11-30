@@ -78,6 +78,7 @@ public class MybatisSelectKeyGenerator extends SelectKeyGenerator {
         for (int i = 0; i < setIdMethod.getInsertSize(); i++) {
             setIdMethod.setId(getId(keyExecutor, setIdMethod, i).get(0), i);
         }
+        keyExecutor.close(false);
     }
 
     protected List<Object> getId(Executor keyExecutor, SetIdMethod setIdMethod, int index) throws SQLException {

@@ -21,6 +21,7 @@ import db.sql.api.cmd.basic.Alias;
 import db.sql.api.cmd.basic.IDatasetField;
 import db.sql.api.cmd.executor.IQuery;
 import db.sql.api.impl.cmd.condition.In;
+import db.sql.api.impl.cmd.condition.NotIn;
 import db.sql.api.impl.cmd.struct.Limit;
 import db.sql.api.impl.cmd.struct.update.UpdateSet;
 import db.sql.api.impl.tookit.SqlConst;
@@ -54,7 +55,7 @@ public class OracleRowNumPagingProcessor implements IPagingProcessor {
         StringBuilder newSql = new StringBuilder("SELECT ");
 
         boolean handlerSelect = false;
-        if (parent != null && (parent instanceof In || parent instanceof UpdateSet)) {
+        if (parent != null && (parent instanceof In || parent instanceof NotIn || parent instanceof UpdateSet)) {
             //假如是在in条件里
             List<Cmd> selectFields = query.getSelect().getSelectField();
             if (selectFields.size() == 1) {

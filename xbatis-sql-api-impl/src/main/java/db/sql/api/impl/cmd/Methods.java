@@ -80,12 +80,34 @@ public final class Methods {
      */
     @SafeVarargs
     public static <T> RowValues rowValues(List<T> list, Getter<T>... getters) {
+        return rowValues(list, false, getters);
+    }
+
+    /**
+     * row 的 values
+     *
+     * @param list    对象集合
+     * @param ignoreNull 是否忽略null
+     * @param getters 对象列值的读取 getter
+     * @param <T>     对象类型
+     * @return RowValues
+     */
+    @SafeVarargs
+    public static <T> RowValues rowValues(List<T> list, boolean ignoreNull, Getter<T>... getters) {
         List<Cmd> values = new ArrayList<>();
         if (list != null && !list.isEmpty()) {
+            List<Cmd> cmds = new ArrayList<>(getters.length);
             for (T item : list) {
                 for (Getter<T> getter : getters) {
                     Object v = getter.apply(item);
-                    values.add(cmd(v));
+                    cmds.add(cmd(v));
+                }
+                if (ignoreNull) {
+                    if (!cmds.stream().anyMatch(java.util.Objects::nonNull)) {
+                        values.addAll(cmds);
+                    }
+                } else {
+                    values.addAll(cmds);
                 }
             }
         }

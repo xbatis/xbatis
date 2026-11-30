@@ -100,24 +100,26 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         boolean isSetSQLCmdContext = false;
-        if (args != null && args.length > 0 && args[0] instanceof SQLCmdContext) {
-            SQLCmdContext sqlCmdContext = (SQLCmdContext) args[0];
-            if (sqlCmdContext.$getBasicMapper() == null) {
-                isSetSQLCmdContext = true;
-                sqlCmdContext.$setBasicMapper(getBasicMapperFromProxy(proxy));
-            }
-        }
-        //没有拦截器
-        if (interceptors == null || interceptors.isEmpty()) {
-            return this.doInvoke(proxy, method, args);
-        }
-        //已经拦截过了 不拦截；只拦截第一个
-        Boolean methodIntercepted = (Boolean) shareVariables.get(ShareVariableName.MAPPER_METHOD_INTERCEPTED);
-        if (methodIntercepted != null && methodIntercepted) {
-            return this.doInvoke(proxy, method, args);
-        }
-
+        boolean isSetMethodIntercepted = false;
         try {
+            if (args != null && args.length > 0 && args[0] instanceof SQLCmdContext) {
+                SQLCmdContext sqlCmdContext = (SQLCmdContext) args[0];
+                if (sqlCmdContext.$getBasicMapper() == null) {
+                    isSetSQLCmdContext = true;
+                    sqlCmdContext.$setBasicMapper(getBasicMapperFromProxy(proxy));
+                }
+            }
+            //没有拦截器
+            if (interceptors == null || interceptors.isEmpty()) {
+                return this.doInvoke(proxy, method, args);
+            }
+            //已经拦截过了 不拦截；只拦截第一个
+            Boolean methodIntercepted = (Boolean) shareVariables.get(ShareVariableName.MAPPER_METHOD_INTERCEPTED);
+            if (methodIntercepted != null && methodIntercepted) {
+                return this.doInvoke(proxy, method, args);
+            }
+
+            isSetMethodIntercepted = true;
             shareVariables.put(ShareVariableName.MAPPER_METHOD_INTERCEPTED, true);
             Package pg = method.getDeclaringClass().getPackage();
             if (pg != null) {
@@ -138,7 +140,9 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
 
             return interceptors.get(0).around(methodInvocation);
         } finally {
-            shareVariables.remove(ShareVariableName.MAPPER_METHOD_INTERCEPTED);
+            if (isSetMethodIntercepted) {
+                shareVariables.remove(ShareVariableName.MAPPER_METHOD_INTERCEPTED);
+            }
             if (isSetSQLCmdContext) {
                 SQLCmdContext sqlCmdContext = (SQLCmdContext) args[0];
                 sqlCmdContext.$setBasicMapper(null);

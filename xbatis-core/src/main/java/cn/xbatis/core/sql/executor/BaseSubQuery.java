@@ -37,8 +37,6 @@ import java.util.Map;
 
 public abstract class BaseSubQuery<Q extends BaseSubQuery<Q>> extends AbstractSubQuery<Q, MybatisCmdFactory> {
 
-    protected String alias;
-
     public BaseSubQuery(String alias) {
         super(new MybatisCmdFactory(ICmdFactory.SUB_QUERY_TABLE_AS_PREFIX, 1, true));
         this.alias = alias;
