@@ -32,7 +32,7 @@ import java.util.Objects;
 
 public class TestDataSource {
 
-    public static final IDbType DB_TYPE = DbType.H2;
+    public static final IDbType DB_TYPE = DbType.MYSQL;
 
     public static final String TIME_ZONE = "Asia/Shanghai";
 
