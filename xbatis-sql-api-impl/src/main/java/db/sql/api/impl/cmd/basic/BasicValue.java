@@ -28,9 +28,7 @@ import db.sql.api.impl.cmd.struct.query.Select;
 import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
 
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.time.chrono.ChronoLocalDate;
 import java.util.Date;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -89,23 +87,7 @@ public class BasicValue extends AbstractField<BasicValue> {
             }
         } else {
             if (module instanceof ISelect && context.getDbType() == DbType.DB2) {
-                String castType;
-                if (originValue instanceof Date || originValue instanceof ChronoLocalDate) {
-                    castType = "DATE";
-                } else if (originValue instanceof Byte || originValue instanceof Short) {
-                    castType = "SMALLINT";
-                } else if (originValue instanceof Integer) {
-                    castType = "INTEGER";
-                } else if (originValue instanceof Long) {
-                    castType = "BIGINT";
-                } else if (originValue instanceof Float || originValue instanceof Double || originValue instanceof BigDecimal) {
-                    castType = "DECIMAL(20,6)";
-                } else if (originValue instanceof Boolean) {
-                    castType = "BOOLEAN";
-                } else {
-                    castType = "VARCHAR";
-                }
-                sqlBuilder.append("CAST(").append(context.addParam(value instanceof SQLWrapperParameter ? value : originValue)).append(" AS " + castType + ")");
+                sqlBuilder.append(SqlConst.CAST).append(SqlConst.BRACKET_LEFT).append(context.addParam(value instanceof SQLWrapperParameter ? value : originValue)).append(SqlConst.AS).append(DB2ValueTypeUtil.getValueType(originValue)).append(SqlConst.BRACKET_RIGHT);
             } else {
                 sqlBuilder.append(context.addParam(value instanceof SQLWrapperParameter ? value : originValue));
             }

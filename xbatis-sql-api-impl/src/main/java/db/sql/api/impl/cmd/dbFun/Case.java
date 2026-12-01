@@ -20,6 +20,7 @@ import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.basic.ICondition;
 import db.sql.api.impl.cmd.Methods;
 import db.sql.api.impl.cmd.basic.BasicValue;
+import db.sql.api.impl.cmd.basic.DB2ValueTypeUtil;
 import db.sql.api.impl.cmd.basic.NULL;
 import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
@@ -108,15 +109,15 @@ public class Case extends BasicFunction<Case> {
                 //没办法 DB2 数据库 ELSE 部分不支持 ?
                 BasicValue basicValue = (BasicValue) this.else_;
                 Object value = basicValue.getFinalValue();
-                if (value instanceof Number) {
-                    sqlBuilder.append(value);
-                } else {
-                    if (value == null) {
-                        throw new IllegalArgumentException();
-                    }
-                    SqlInjectionUtils.check(value.toString());
-                    sqlBuilder.append("'").append(value).append("'");
+                if (value == null) {
+                    throw new IllegalArgumentException();
                 }
+                if (value instanceof String) {
+                    SqlInjectionUtils.check(value.toString());
+                }
+                sqlBuilder.append(SqlConst.CAST).append(SqlConst.BRACKET_LEFT);
+                basicValue.sql(module, this, context, sqlBuilder);
+                sqlBuilder.append(SqlConst.AS).append(DB2ValueTypeUtil.getValueType(value)).append(SqlConst.BRACKET_RIGHT);
             } else {
                 this.else_.sql(module, this, context, sqlBuilder);
             }
