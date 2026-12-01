@@ -105,9 +105,9 @@ public class BasicValue extends AbstractField<BasicValue> {
                 } else {
                     castType = "VARCHAR";
                 }
-                sqlBuilder.append("CAST(").append(context.addParam(originValue)).append(" AS " + castType + ")");
+                sqlBuilder.append("CAST(").append(context.addParam(value instanceof SQLWrapperParameter ? value : originValue)).append(" AS " + castType + ")");
             } else {
-                sqlBuilder.append(context.addParam(originValue));
+                sqlBuilder.append(context.addParam(value instanceof SQLWrapperParameter ? value : originValue));
             }
         }
 

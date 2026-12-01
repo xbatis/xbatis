@@ -40,6 +40,7 @@ public class QuerySQLUtil {
                 limit = (ILimit) cmd;
                 if (limit.getLimit() < 0) {
                     findLimit = false;
+                    limit = null;
                 }
                 continue;
             }

@@ -14,13 +14,14 @@
 
 package cn.xbatis.core.mybatis.mapper.context;
 
+import db.sql.api.impl.cmd.basic.SQLWrapperParameter;
 import db.sql.api.impl.tookit.Objects;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.TypeHandler;
 
 import java.io.Serializable;
 
-public class MybatisParameter implements Serializable {
+public class MybatisParameter implements SQLWrapperParameter, Serializable {
 
     private final Object value;
     private final JdbcType jdbcType;
