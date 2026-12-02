@@ -137,7 +137,7 @@ public class MybatisSQLProvider {
         //SQL_SERVER 需要order by 才能分页 所以不加
         if (dbType != DbType.SQL_SERVER) {
             if (Objects.isNull(queryContext.getExecution().getLimit())) {
-                // 没有join 也没有内嵌类 添加 limit 2
+                // 没有join 或 有join没有内嵌类 是添加 limit 2
                 if (queryContext.getExecution().getReturnType() != null && queryContext.getExecution().getJoins() != null) {
                     if (queryContext.getExecution().getReturnType().isAnnotationPresent(ResultEntity.class)) {
                         if (!ResultInfos.get(queryContext.getExecution().getReturnType()).getNestedResultInfos().isEmpty()) {

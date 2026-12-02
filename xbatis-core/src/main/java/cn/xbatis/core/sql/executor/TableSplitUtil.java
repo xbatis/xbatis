@@ -106,10 +106,10 @@ public class TableSplitUtil {
         TableSplitter splitter = tableInfo.getTableSplitter();
         Object v = getSplitValue(value, splitter);
         if (v == null) {
-            return null;
+            return tableInfo.getTableName();
         }
         if (!splitter.support(v.getClass())) {
-            return null;
+            return tableInfo.getTableName();
         }
         return splitter.split(tableInfo.getTableName(), v);
     }
@@ -119,7 +119,7 @@ public class TableSplitUtil {
         TableSplitter splitter = tableInfo.getTableSplitter();
         Object v = getSplitValue(value, splitter);
         if (v == null) {
-            return null;
+            return tableInfo.getTableName();
         }
         String splitTableName = null;
         if (v instanceof List) {
@@ -158,7 +158,7 @@ public class TableSplitUtil {
             return;
         }
         String splitTableName = getSplitTableName(xbatisTable, value);
-        if (splitTableName == null) {
+        if (splitTableName == null || splitTableName.equals(xbatisTable.getTableInfo().getTableName())) {
             return;
         }
         if (!xbatisTable.getName().equals(xbatisTable.getTableInfo().getTableName()) && !xbatisTable.getName().equals(splitTableName)) {

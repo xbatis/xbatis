@@ -39,15 +39,15 @@ import java.util.Set;
 public class EntityUpdateCreateUtil {
 
     public static void initUpdateValue(TableFieldInfo tableFieldInfo, Object insertData, Set<String> forceFields, Map<String, Object> defaultValueContext) {
-        if (!StringPool.EMPTY.equals(tableFieldInfo.getTableFieldAnnotation().updateDefaultValue())) {
-            Object value = tableFieldInfo.getValue(insertData);
-            if (value != null && !tableFieldInfo.getTableFieldAnnotation().updateDefaultValueFillAlways()) {
-                return;
-            }
-            //读取回填 修改默认值
-            DefaultValueUtil.getAndSetUpdateDefaultValue(insertData, tableFieldInfo, defaultValueContext);
+        if (StringPool.EMPTY.equals(tableFieldInfo.getTableFieldAnnotation().updateDefaultValue())) {
+            return;
         }
-
+        Object value = tableFieldInfo.getValue(insertData);
+        if (value != null && !tableFieldInfo.getTableFieldAnnotation().updateDefaultValueFillAlways()) {
+            return;
+        }
+        //读取回填 修改默认值
+        DefaultValueUtil.getAndSetUpdateDefaultValue(insertData, tableFieldInfo, defaultValueContext);
     }
 
     private static void doBefore(TableInfo tableInfo, Object insertData, Set<String> forceFields, Map<String, Object> defaultValueContext) {

@@ -59,7 +59,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
-    private final String FETCH_MATCH_COLUMN = "m$v";
+    private final static String FETCH_MATCH_COLUMN = "m$v";
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
 
@@ -310,12 +310,11 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         if (Objects.isNull(list) || list.isEmpty()) {
             return;
         }
-        Map context = null;
-        for (CreatedEventInfo item : createdEventInfos.get(rowValue.getClass())) {
-            if (item.isHasContextParam() && Objects.isNull(context)) {
+
+        for (CreatedEventInfo item : list) {
+            Map context = null;
+            if (item.isHasContextParam()) {
                 context = createdEventContextMap.computeIfAbsent(item.getMethod(), k -> new HashMap<>());
-            } else {
-                context = null;
             }
             CreatedEventUtil.onCreated(rowValue, context, item);
         }
@@ -402,9 +401,12 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     }
 
     private TypeHandler<?> getFetchOnValueTypeHandler(FetchInfo fetchInfo) {
-        TypeHandler<?> typeHandler = fetchInfo.getTargetTableFieldInfo().getTypeHandler();
+        TypeHandler<?> typeHandler = fetchInfo.getOnValueTypeHandler();
         if (typeHandler == null) {
-            typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(fetchInfo.getTargetTableFieldInfo().getFieldInfo().getTypeClass());
+            typeHandler = fetchInfo.getTargetTableFieldInfo().getTypeHandler();
+            if (typeHandler == null) {
+                typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(fetchInfo.getTargetTableFieldInfo().getFieldInfo().getTypeClass());
+            }
             fetchInfo.setOnValueTypeHandler(typeHandler);
         }
         return typeHandler;
@@ -420,8 +422,8 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     public Object getFetchOnValue(FetchInfo fetchInfo, ResultSet resultSet) {
         Object onValue;
         try {
-            TypeHandler<?> typeHandler = getFetchOnValueTypeHandler(fetchInfo);
             if (fetchInfo.getFetch().propertyType() == FetchPropertyType.SIMPLE) {
+                TypeHandler<?> typeHandler = getFetchOnValueTypeHandler(fetchInfo);
                 onValue = typeHandler.getResult(resultSet, fetchInfo.getValueColumn());
             } else {
                 onValue = resultSet.getString(fetchInfo.getValueColumn());
@@ -701,7 +703,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         for (Map.Entry<String, List<FetchInfo>> entry : fetchMap.entrySet()) {
             List<FetchPut> fetchPuts = new ArrayList<>();
             Map<String, Object> hasReadOnValueMap = new HashMap<>();
-            String cacheKey = null;
+
             for (FetchInfo fetchInfo : entry.getValue()) {
                 Object onValue;
                 Object cached = hasReadOnValueMap.get(fetchInfo.getValueColumn());
@@ -736,7 +738,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                     fetchInfo.setValue(rowValue, null, this.defaultValueContext);
                     continue;
                 }
-
+                String cacheKey = null;
                 FetchCache fetchCache = XbatisGlobalConfig.getFetchCache();
                 if (fetchCache != null && !fetchInfo.getFetch().cacheName().isEmpty()) {
                     cacheKey = this.buildFetchCacheKey(onValue, fetchInfo, entry.getValue());
@@ -845,7 +847,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                     if (values == null || values.isEmpty()) {
                         list = new ArrayList();
                     } else {
-                        list = this.fetchData(secondEntry.getValue().get(0), values, false, secondEntry.getValue(), query -> {
+                        list = this.fetchData(firstFetchInfo, values, false, secondEntry.getValue(), query -> {
                             if (secondEntry.getValue() != null) {
                                 if (firstFetchInfo.getTargetSelect() == null) {
                                     query.select(firstFetchInfo.getFieldInfo().getFinalClass());
