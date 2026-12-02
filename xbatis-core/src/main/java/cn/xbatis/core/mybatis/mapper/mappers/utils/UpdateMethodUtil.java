@@ -195,7 +195,7 @@ public final class UpdateMethodUtil {
     }
 
     public static <T> int updateBatch(BasicMapper basicMapper, TableInfo tableInfo, Collection<T> list, UpdateBatchStrategy<T> updateBatchStrategy) {
-        if (tableInfo.getIdFieldInfos().isEmpty()) {
+        if (tableInfo.getIdFieldInfos() == null || tableInfo.getIdFieldInfos().isEmpty()) {
             throw new RuntimeException("The entity " + tableInfo.getType() + " has no id field ,can't do batch update");
         }
         if (Objects.isNull(list) || list.isEmpty()) {
@@ -224,9 +224,7 @@ public final class UpdateMethodUtil {
         }
 
         if (tableIdFieldInfos.isEmpty()) {
-            if (tableInfo.getIdFieldInfos() == null || tableInfo.getIdFieldInfos().isEmpty()) {
-                throw new IllegalArgumentException(tableInfo.getType() + " has no id field");
-            }
+            throw new IllegalArgumentException(tableInfo.getType() + " has no id field");
         }
 
         if (tableInfo.isSplitTable()) {

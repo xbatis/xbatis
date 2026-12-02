@@ -183,7 +183,7 @@ public final class DeleteMethodUtil {
     }
 
     private static String buildTruncateCascade(IDbType dbType, boolean cascade) {
-        if (cascade) {
+        if (!cascade) {
             return "";
         }
         if (dbType == DbType.PGSQL || dbType.getDbModel() == DbModel.PGSQL) {
