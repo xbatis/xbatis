@@ -93,7 +93,7 @@ public final class XbatisGlobalConfig {
             if (type == String.class) {
                 return StringPool.EMPTY;
             } else if (type.isArray()) {
-                return Array.newInstance(type, 0);
+                return Array.newInstance(type.getComponentType(), 0);
             } else if (List.class.isAssignableFrom(type)) {
                 return new ArrayList<>();
             } else if (Set.class.isAssignableFrom(type)) {
