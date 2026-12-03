@@ -31,22 +31,38 @@ import java.util.function.Function;
 public final class LambdaUtil {
 
     private final static String KOTLIN_FLAG = "$lambda$";
-
     private static final ClassValue<LambdaFieldInfo<?>> LAMBDA_GETTER_FIELD_MAP = new ClassValue<LambdaFieldInfo<?>>() {
         @Override
         protected LambdaFieldInfo<?> computeValue(Class<?> type) {
             return new LambdaFieldInfo<>(null, null);
         }
     };
-
     //实体类映射
     private static final Map<String, Class<?>> CLASS_MAP = new ConcurrentHashMap<>(64);
-
     private final static MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
+    //lambda getter 字段转换器
+    public static Function<String, String> LAMBDA_GETTER_FIELD_CONVERTER = method -> {
+        if (method.length() > 8 && method.contains(KOTLIN_FLAG)) {
+            //兼容kotlin 2.4 版本
+            String fieldName = method.substring(method.lastIndexOf("$") + 1);
+            return PropertyNamer.methodToProperty(fieldName);
+        }
+        return PropertyNamer.methodToProperty(method);
+    };
 
     private LambdaUtil() {
 
     }
+
+    /**
+     * 如果解析报错 可以通过这个设置
+     *
+     * @param converter
+     */
+    public static void setLambdaGetterFieldConverter(Function<String, String> converter) {
+        LAMBDA_GETTER_FIELD_CONVERTER = converter;
+    }
+
 
     public static <T> Set<String> getFieldNames(Getter<T>[] fieldGetters) {
         Set<String> fieldsSet = null;
@@ -89,11 +105,8 @@ public final class LambdaUtil {
                     // 回退到 Java getter 方法名解析
                 }
             }
-        } else if (serializedLambda.getImplMethodName().length() > 8  && serializedLambda.getImplMethodName().contains(KOTLIN_FLAG)) {
-            //兼容kotlin 2.4 版本
-            return PropertyNamer.methodToProperty(serializedLambda.getImplMethodName().substring(serializedLambda.getImplMethodName().lastIndexOf("$") + 1));
         }
-        return PropertyNamer.methodToProperty(serializedLambda.getImplMethodName());
+        return LAMBDA_GETTER_FIELD_CONVERTER.apply(serializedLambda.getImplMethodName());
     }
 
     public static <T, R> SerializedLambda getSerializedLambda(GetterFun<T, R> getter) {
