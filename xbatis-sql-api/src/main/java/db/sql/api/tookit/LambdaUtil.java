@@ -30,7 +30,7 @@ import java.util.function.Function;
 
 public final class LambdaUtil {
 
-    private final static String KOTLIN_FLAG = "$lambda$";
+    public final static String KOTLIN_LAMBDA_FLAG = "$lambda$";
     private static final ClassValue<LambdaFieldInfo<?>> LAMBDA_GETTER_FIELD_MAP = new ClassValue<LambdaFieldInfo<?>>() {
         @Override
         protected LambdaFieldInfo<?> computeValue(Class<?> type) {
@@ -42,7 +42,7 @@ public final class LambdaUtil {
     private final static MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
     //lambda getter 字段转换器
     public static Function<String, String> LAMBDA_GETTER_FIELD_CONVERTER = method -> {
-        if (method.length() > 8 && method.contains(KOTLIN_FLAG)) {
+        if (method.length() > 8 && method.contains(KOTLIN_LAMBDA_FLAG)) {
             //兼容kotlin 2.4 版本
             String fieldName = method.substring(method.lastIndexOf("$") + 1);
             return PropertyNamer.methodToProperty(fieldName);
