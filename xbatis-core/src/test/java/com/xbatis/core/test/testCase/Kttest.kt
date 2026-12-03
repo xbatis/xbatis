@@ -13,7 +13,7 @@ class Kttest : BaseTest() {
             var mapper = session.getMapper(SysRoleMapper::class.java)
             QueryChain.of(mapper)
                 .select(SysRole::getCreateTime)
-                .select(SysRole::getId, SysRole::getName)
+                .select(SysRole::getId, SysRole::getId,SysRole::getName)
                 .from(SysRole::class.java)
                 .list()
                 .forEach { i -> println(i) };

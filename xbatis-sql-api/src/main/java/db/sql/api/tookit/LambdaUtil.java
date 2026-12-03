@@ -44,7 +44,12 @@ public final class LambdaUtil {
     public static Function<String, String> LAMBDA_GETTER_FIELD_CONVERTER = method -> {
         if (method.length() > 8 && method.contains(KOTLIN_LAMBDA_FLAG)) {
             //兼容kotlin 2.4 版本
-            String fieldName = method.substring(method.lastIndexOf("$") + 1);
+            int index = method.lastIndexOf('$');
+            String fieldName = method.substring(index + 1);
+            if (fieldName.length() == 1 && Character.isDigit(fieldName.charAt(0))) {
+                //兼容kotlin 重复getter时 格式解析
+                fieldName = method.substring(method.lastIndexOf('$', index - 1) + 1, index);
+            }
             return PropertyNamer.methodToProperty(fieldName);
         }
         return PropertyNamer.methodToProperty(method);
