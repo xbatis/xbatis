@@ -30,6 +30,8 @@ import java.util.function.Function;
 
 public final class LambdaUtil {
 
+    private final static String KOTLIN_FLAG = "$lambda$";
+
     private static final ClassValue<LambdaFieldInfo<?>> LAMBDA_GETTER_FIELD_MAP = new ClassValue<LambdaFieldInfo<?>>() {
         @Override
         protected LambdaFieldInfo<?> computeValue(Class<?> type) {
@@ -87,6 +89,9 @@ public final class LambdaUtil {
                     // 回退到 Java getter 方法名解析
                 }
             }
+        } else if (serializedLambda.getImplMethodName().length() > 8  && serializedLambda.getImplMethodName().contains(KOTLIN_FLAG)) {
+            //兼容kotlin 2.4 版本
+            return PropertyNamer.methodToProperty(serializedLambda.getImplMethodName().substring(serializedLambda.getImplMethodName().lastIndexOf("$") + 1));
         }
         return PropertyNamer.methodToProperty(serializedLambda.getImplMethodName());
     }
