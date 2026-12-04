@@ -46,6 +46,7 @@ public class XbatisMapperRegistry extends MapperRegistry {
     protected final Map<Class<?>, MapperProxyFactory<?>> knownMappers;
     private final MybatisConfiguration config;
     private ThreadPoolExecutor loadExecutor;
+    private final long initTime = System.currentTimeMillis();
 
     public XbatisMapperRegistry(MybatisConfiguration config) {
         super(config);
@@ -53,7 +54,7 @@ public class XbatisMapperRegistry extends MapperRegistry {
         this.knownMappers = getKnownMappers(getOldMapperRegistry(config));
         if (this.config.isAsyncInit()) {
             loadExecutor = new ThreadPoolExecutor(
-                    0,                  // corePoolSize = 0，核心线程也不常驻
+                    3,                  // corePoolSize = 0，核心线程也不常驻
                     3,                             // maximumPoolSize
                     60, TimeUnit.SECONDS,          // 空闲 60 秒后回收
                     new LinkedBlockingQueue<>(),    // 任务队列
@@ -199,6 +200,10 @@ public class XbatisMapperRegistry extends MapperRegistry {
      * @param mappedStatementId
      */
     public void checkAndWait(String mappedStatementId, boolean validateIncompleteStatements) {
+        //启动3分钟后 不管了 按原来的走
+        if (System.currentTimeMillis() - initTime > 3 * 60 * 1000L) {
+            return;
+        }
         if (config.hasStatement(mappedStatementId, validateIncompleteStatements)) {
             return;
         }
