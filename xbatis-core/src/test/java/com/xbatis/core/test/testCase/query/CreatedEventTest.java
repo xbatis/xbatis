@@ -20,6 +20,7 @@ import com.xbatis.core.test.DO.SysUser;
 import com.xbatis.core.test.mapper.SysUserMapper;
 import com.xbatis.core.test.testCase.BaseTest;
 import com.xbatis.core.test.vo.CreatedEventTestVo;
+import org.apache.ibatis.cursor.Cursor;
 import org.apache.ibatis.session.SqlSession;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,26 @@ public class CreatedEventTest extends BaseTest {
                     .join(SysUser.class, SysRole.class)
                     .returnType(CreatedEventTestVo.class)
                     .list();
+
+            list.forEach(item -> {
+                assertEquals(item.getSourcePut(), "CreatedEventTestVo");
+                assertEquals(item.getCreatedEventNestedTestVo().getSourcePut(), "CreatedEventNestedTestVo");
+                assertEquals(item.getCreatedEventFetchTestVo().getSourcePut(), "CreatedEventFetchTestVo");
+            });
+
+        }
+    }
+
+
+    @Test
+    public void createdEventTest2() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            Cursor<CreatedEventTestVo> list = QueryChain.of(sysUserMapper)
+                    .from(SysUser.class)
+                    .join(SysUser.class, SysRole.class)
+                    .returnType(CreatedEventTestVo.class)
+                    .cursor();
 
             list.forEach(item -> {
                 assertEquals(item.getSourcePut(), "CreatedEventTestVo");
