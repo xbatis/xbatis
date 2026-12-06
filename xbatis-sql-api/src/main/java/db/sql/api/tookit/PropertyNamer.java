@@ -21,10 +21,10 @@ public class PropertyNamer {
     }
 
     public static String methodToProperty(String name) {
-        if (name.startsWith("is")) {
-            name = name.substring(2);
-        } else if (name.startsWith("get") || name.startsWith("set")) {
+        if (name.startsWith("get") || name.startsWith("set")) {
             name = name.substring(3);
+        } else if (name.startsWith("is")) {
+            name = name.substring(2);
         } else {
             return name;
         }

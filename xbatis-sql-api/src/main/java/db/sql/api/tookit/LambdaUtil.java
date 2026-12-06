@@ -105,7 +105,8 @@ public final class LambdaUtil {
                     Class type = capturedArg.getClass();
                     Method method = type.getMethod("getName");
                     method.setAccessible(Boolean.TRUE);
-                    return (String) method.invoke(capturedArg);
+                    String methodName = (String) method.invoke(capturedArg);
+                    return LAMBDA_GETTER_FIELD_CONVERTER.apply(methodName);
                 } catch (Exception ignored) {
                     // 回退到 Java getter 方法名解析
                 }
