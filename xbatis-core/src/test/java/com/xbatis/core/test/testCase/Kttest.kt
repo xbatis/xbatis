@@ -7,18 +7,24 @@ import org.junit.jupiter.api.Test
 
 class Kttest : BaseTest() {
 
-    @Test
-    fun testGetter() {
+    fun test() {
+        val id = SysRole::getId
+        val id2 = SysRole::getId
         sqlSessionFactory.openSession(false).use { session ->
             var mapper = session.getMapper(SysRoleMapper::class.java)
             QueryChain.of(mapper)
                 .select(SysRole::getCreateTime)
-                .select(SysRole::getId, SysRole::getId,SysRole::getName)
+                .select(SysRole::getId, SysRole::getId, id, id, id, id2, id2, SysRole::getName)
                 .from(SysRole::class.java)
                 .list()
-                .forEach { i -> println(i) };
+                .forEach { i -> println(i) }
         }
+    }
 
+    @Test
+    fun testGetter() {
+        test()
+        test()
     }
 }
 
