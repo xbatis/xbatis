@@ -14,11 +14,10 @@
 
 package db.sql.api.impl.cmd.condition;
 
-import db.sql.api.Cmd;
-import db.sql.api.DbModel;
-import db.sql.api.DbType;
-import db.sql.api.SqlBuilderContext;
+import db.sql.api.*;
 import db.sql.api.cmd.LikeMode;
+import db.sql.api.impl.cmd.basic.BasicValue;
+import db.sql.api.impl.cmd.basic.SQLWrapperParameter;
 import db.sql.api.impl.tookit.SqlConst;
 
 public class AbstractLike<T extends AbstractLike<T>> extends BasicCondition<T> {
@@ -58,6 +57,35 @@ public class AbstractLike<T extends AbstractLike<T>> extends BasicCondition<T> {
             }
         }
 
+        if (this.getValue() instanceof BasicValue) {
+            BasicValue basicValue = (BasicValue) this.getValue();
+            if (!(basicValue.getValue() instanceof SQLWrapperParameter)) {
+                String value = basicValue.getFinalValue().toString();
+                if (context.getSqlMode() == SQLMode.PRINT) {
+                    sqlBuilder.append(SqlConst.SINGLE_QUOT);
+                    if (before) {
+                        sqlBuilder.append(SqlConst.VAGUE_SYMBOL);
+                    }
+                    sqlBuilder.append(value);
+                    if (after) {
+                        sqlBuilder.append(SqlConst.VAGUE_SYMBOL);
+                    }
+                    sqlBuilder.append(SqlConst.SINGLE_QUOT);
+
+                } else {
+                    sqlBuilder.append(SqlConst.PLACEHOLDER);
+                    if (before) {
+                        value = SqlConst.VAGUE_SYMBOL + value;
+                    }
+                    if (after) {
+                        value = value + SqlConst.VAGUE_SYMBOL;
+                    }
+                    context.addParam(value);
+                }
+                return sqlBuilder;
+            }
+        }
+
 
         if (context.getDbType() == DbType.DB2 || context.getDbType() == DbType.SQLITE) {
             //由于 DB2 CONCAT 不支持 变量，所以只能换方式
@@ -66,12 +94,14 @@ public class AbstractLike<T extends AbstractLike<T>> extends BasicCondition<T> {
             } else {
                 sqlBuilder.append(SqlConst.BRACKET_LEFT);
                 if (before) {
+                    sqlBuilder.append(SqlConst.SINGLE_QUOT);
                     sqlBuilder.append(SqlConst.VAGUE_SYMBOL);
+                    sqlBuilder.append(SqlConst.SINGLE_QUOT);
                     sqlBuilder.append(SqlConst.CONCAT_SPLIT_SYMBOL);
                 }
                 sqlBuilder = getValue().sql(module, this, context, sqlBuilder);
                 if (after) {
-                    sqlBuilder.append(SqlConst.CONCAT_SPLIT_SYMBOL).append(SqlConst.VAGUE_SYMBOL);
+                    sqlBuilder.append(SqlConst.CONCAT_SPLIT_SYMBOL).append(SqlConst.SINGLE_QUOT).append(SqlConst.VAGUE_SYMBOL).append(SqlConst.SINGLE_QUOT);
                 }
                 sqlBuilder.append(SqlConst.BRACKET_RIGHT);
             }
@@ -83,9 +113,9 @@ public class AbstractLike<T extends AbstractLike<T>> extends BasicCondition<T> {
         )) {
             //ORACLE Concat 不支持2个以上参数
             sqlBuilder.append(SqlConst.BRACKET_LEFT);
-            sqlBuilder.append(SqlConst.VAGUE_SYMBOL).append(SqlConst.CONCAT_SPLIT_SYMBOL);
+            sqlBuilder.append(SqlConst.SINGLE_QUOT).append(SqlConst.VAGUE_SYMBOL).append(SqlConst.SINGLE_QUOT).append(SqlConst.CONCAT_SPLIT_SYMBOL);
             sqlBuilder = getValue().sql(module, this, context, sqlBuilder);
-            sqlBuilder.append(SqlConst.CONCAT_SPLIT_SYMBOL).append(SqlConst.VAGUE_SYMBOL);
+            sqlBuilder.append(SqlConst.CONCAT_SPLIT_SYMBOL).append(SqlConst.SINGLE_QUOT).append(SqlConst.VAGUE_SYMBOL).append(SqlConst.SINGLE_QUOT);
             sqlBuilder.append(SqlConst.BRACKET_RIGHT);
             return sqlBuilder;
         }
@@ -96,12 +126,12 @@ public class AbstractLike<T extends AbstractLike<T>> extends BasicCondition<T> {
 
 
         if (before) {
-            sqlBuilder.append(SqlConst.VAGUE_SYMBOL).append(SqlConst.DELIMITER);
+            sqlBuilder.append(SqlConst.SINGLE_QUOT).append(SqlConst.VAGUE_SYMBOL).append(SqlConst.SINGLE_QUOT).append(SqlConst.DELIMITER);
         }
         sqlBuilder = getValue().sql(module, this, context, sqlBuilder);
 
         if (after) {
-            sqlBuilder.append(SqlConst.DELIMITER).append(SqlConst.VAGUE_SYMBOL);
+            sqlBuilder.append(SqlConst.DELIMITER).append(SqlConst.SINGLE_QUOT).append(SqlConst.VAGUE_SYMBOL).append(SqlConst.SINGLE_QUOT);
         }
         if (before || after) {
             sqlBuilder.append(SqlConst.BRACKET_RIGHT);

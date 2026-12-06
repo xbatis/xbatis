@@ -19,9 +19,13 @@ import cn.xbatis.core.logicDelete.LogicDeleteUtil;
 import cn.xbatis.core.util.FieldUtil;
 import cn.xbatis.core.util.TableInfoUtil;
 import cn.xbatis.db.annotations.*;
+import db.sql.api.Cmd;
+import db.sql.api.IDbType;
+import db.sql.api.SqlBuilderContext;
 
 import java.lang.reflect.Field;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class TableInfo {
@@ -113,6 +117,8 @@ public class TableInfo {
     private final List<TableFieldInfo> updateDoBeforeTableFieldInfos;
 
     private final Table annotation;
+
+    private final Cmd selectCmd;
 
     public TableInfo(Class<?> entity) {
         this.type = entity;
@@ -248,6 +254,7 @@ public class TableInfo {
 
         this.insertDoBeforeTableFieldInfos = Collections.unmodifiableList(this.tableFieldInfos.stream().filter(TableInfoUtil::isInsertDoBeforeTableField).collect(Collectors.toList()));
         this.updateDoBeforeTableFieldInfos = Collections.unmodifiableList(this.tableFieldInfos.stream().filter(TableInfoUtil::isUpdateDoBeforeTableField).collect(Collectors.toList()));
+        this.selectCmd = new SelectColumns(this);
     }
 
     /**
@@ -379,5 +386,43 @@ public class TableInfo {
 
     public boolean isSplitTableStrict() {
         return splitTableStrict;
+    }
+
+    public Cmd getSelectCmd() {
+        return selectCmd;
+    }
+
+    private class SelectColumns implements Cmd {
+
+        private final TableInfo tableInfo;
+
+        private final Map<IDbType, String> columnsMap = new ConcurrentHashMap<>();
+
+        public SelectColumns(TableInfo tableInfo) {
+            this.tableInfo = tableInfo;
+        }
+
+        @Override
+        public StringBuilder sql(Cmd module, Cmd parent, SqlBuilderContext context, StringBuilder sqlBuilder) {
+            String columns = columnsMap.computeIfAbsent(context.getDbType(), key -> {
+                StringBuilder sql = new StringBuilder();
+                for (TableFieldInfo tableFieldInfo : tableInfo.getTableFieldInfos()) {
+                    if (tableFieldInfo.getTableFieldAnnotation().select() && tableFieldInfo.getTableFieldAnnotation().exists()) {
+                        sql.append(key.wrap(tableFieldInfo.getColumnName())).append(",");
+                    }
+                }
+                if (sql.length() > 0) {
+                    sql.deleteCharAt(sql.length() - 1);
+                }
+                return sql.toString();
+            });
+            sqlBuilder.append(columns);
+            return sqlBuilder;
+        }
+
+        @Override
+        public boolean contain(Cmd cmd) {
+            return false;
+        }
     }
 }

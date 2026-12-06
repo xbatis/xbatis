@@ -43,6 +43,9 @@ public final class PagingMethodUtil {
 
     public static <T, P extends IPager<T>> P paging(BasicMapper basicMapper, TableInfo tableInfo, P pager, Where where, Getter<T>[] selectFields) {
         BaseQuery<?, T> baseQuery = QueryUtil.buildQuery(tableInfo, where, query -> {
+            if (selectFields == null || selectFields.length == 0) {
+                query.select(tableInfo.getSelectCmd());
+            }
             QueryUtil.fillQueryDefault(query, tableInfo, selectFields);
             query.dbAdapt(((q, selector) -> {
                 selector.when(DbType.SQL_SERVER, () -> {

@@ -36,7 +36,12 @@ public final class GetMethodUtil {
 
     public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Serializable id, Getter<T>[] selectFields) {
         Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
-        BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> QueryUtil.fillQueryDefault(q, tableInfo, selectFields));
+        BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
+            if (selectFields == null || selectFields.length == 0) {
+                q.select(tableInfo.getSelectCmd());
+            }
+            QueryUtil.fillQueryDefault(q, tableInfo, selectFields);
+        });
         return basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
     }
 

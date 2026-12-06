@@ -14,6 +14,7 @@
 
 package com.xbatis.core.test.testCase.query;
 
+import cn.xbatis.core.mybatis.mapper.context.MybatisParameter;
 import cn.xbatis.core.sql.executor.chain.QueryChain;
 import com.xbatis.core.test.DO.SysRole;
 import com.xbatis.core.test.DO.SysUser;
@@ -23,6 +24,7 @@ import com.xbatis.core.test.REQ.QueryREQ;
 import com.xbatis.core.test.mapper.SysUserMapper;
 import com.xbatis.core.test.testCase.BaseTest;
 import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.type.StringTypeHandler;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -144,6 +146,21 @@ public class ConditionObjectTest extends BaseTest {
             sysUser.setUserName("ad");
             Integer id = QueryChain.of(sysUserMapper)
                     .where(sysUser)
+                    .select(SysUser::getId)
+                    .returnType(Integer.class)
+                    .get();
+
+            assertEquals(1, id);
+        }
+    }
+
+    @Test
+    public void like3() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+
+            Integer id = QueryChain.of(sysUserMapper)
+                    .like(SysUser::getUserName, MybatisParameter.create("ad", new StringTypeHandler()))
                     .select(SysUser::getId)
                     .returnType(Integer.class)
                     .get();

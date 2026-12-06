@@ -32,7 +32,7 @@ public class BasicMapperProxy<T> extends BaseMapperProxy<T> {
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         //设置公共共享变量
-        if (SET_SHARE_VARIABLES_MAP.equals(method.getName())) {
+        if (!method.isDefault() && SET_SHARE_VARIABLES_MAP.equals(method.getName())) {
             this.shareVariables = (Map<ShareVariableName, Object>) args[0];
             return null;
         }

@@ -205,11 +205,13 @@ public interface BasicMapper extends BaseMapper, BasicGetMapper, BasicExistsMapp
     default <T, P extends IPager<T>> P paging(BaseQuery<? extends BaseQuery, T> query, P pager) {
         Boolean executeCount = pager.get(PagerField.IS_EXECUTE_COUNT);
         Integer size = pager.get(PagerField.SIZE);
+        IDbType dbType = null;
         if ((executeCount == null || executeCount) && (size != null && size > -1)) {
             Class returnType = query.getReturnType();
             TablePrefixUtil.prefixMapping(query.$(), returnType);
             query.setReturnType(Integer.class);
-            Integer count = this.$countFromQuery(new SQLCmdCountFromQueryContext(query));
+            SQLCmdCountFromQueryContext context = new SQLCmdCountFromQueryContext(query);
+            Integer count = this.$countFromQuery(context);
             query.setReturnType(returnType);
 
             Integer total = Optional.ofNullable(count).orElse(0);
@@ -218,6 +220,7 @@ public interface BasicMapper extends BaseMapper, BasicGetMapper, BasicExistsMapp
                 pager.set(PagerField.RESULTS, new ArrayList());
                 return pager;
             }
+            dbType = context.getDbType();
         }
 
         Integer number = pager.get(PagerField.NUMBER);
@@ -228,8 +231,12 @@ public interface BasicMapper extends BaseMapper, BasicGetMapper, BasicExistsMapp
         if (size != null && size > -1) {
             query.limit(PageUtil.getOffset(number, size), size);
         }
-
-        List<?> list = this.list(query);
+        //复用 dbType
+        SQLCmdQueryContext context = new SQLCmdQueryContext(query);
+        if (dbType != null) {
+            context.setDbType(dbType);
+        }
+        List<?> list = this.$list(context);
         pager.set(PagerField.RESULTS, list);
         if ((executeCount == null || executeCount) && (size == null || size < 0)) {
             pager.set(PagerField.TOTAL, list.size());

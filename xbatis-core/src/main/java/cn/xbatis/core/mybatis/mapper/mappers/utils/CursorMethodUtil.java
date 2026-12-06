@@ -49,7 +49,12 @@ public final class CursorMethodUtil {
     }
 
     public static <T> Cursor<T> cursor(BasicMapper basicMapper, TableInfo tableInfo, Where where, Getter<T>[] selectFields) {
-        return basicMapper.cursor(QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> QueryUtil.fillQueryDefault(q, tableInfo, selectFields)));
+        return basicMapper.cursor(QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
+            if (selectFields == null || selectFields.length == 0) {
+                q.select(tableInfo.getSelectCmd());
+            }
+            QueryUtil.fillQueryDefault(q, tableInfo, selectFields);
+        }));
     }
 
     public static <T> Cursor<T> cursorAll(BasicMapper basicMapper, TableInfo tableInfo) {

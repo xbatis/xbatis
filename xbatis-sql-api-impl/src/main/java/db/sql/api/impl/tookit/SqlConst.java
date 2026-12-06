@@ -22,7 +22,7 @@ public final class SqlConst {
 
     public static final String TOTAL_AS = "rn";
 
-    public static final String PLACEHOLDER = "?";
+    public static final char PLACEHOLDER = '?';
 
     public static final String S_EMPTY = "";
 
@@ -65,7 +65,7 @@ public final class SqlConst {
     public static final char[] CONCAT_SPLIT_SYMBOL = " || ".toCharArray();
     public static final char[] INTERVAL = "INTERVAL ".toCharArray();
     public static final char[] AS = " AS ".toCharArray();
-    public static final char[] SINGLE_QUOT = "'".toCharArray();
+    public static final char SINGLE_QUOT = '\'';
     public static final char[] IS = " IS ".toCharArray();
     public static final char[] IS_NOT = " IS NOT ".toCharArray();
     public static final char[] CREATE_TABLE = "CREATE TABLE ".toCharArray();
@@ -119,7 +119,7 @@ public final class SqlConst {
     public static final char[] THEN = " THEN ".toCharArray();
     public static final char[] ELSE = " ELSE ".toCharArray();
     public static final char[] END = " END ".toCharArray();
-    public static final char[] VAGUE_SYMBOL = "'%'".toCharArray();
+    public static final char VAGUE_SYMBOL = '%';
     public static final char[] MAX = " MAX".toCharArray();
     public static final char[] MIN = " MIN".toCharArray();
     public static final char[] AVG = " AVG".toCharArray();
