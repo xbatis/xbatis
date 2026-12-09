@@ -45,12 +45,14 @@ public class SQLiteLocalDateTimeHandler extends BaseTypeHandler<LocalDateTime> {
 
     @Override
     public LocalDateTime getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
-        return ts2LocalDateTime(rs.getLong(columnIndex));
+        long aLong = rs.getLong(columnIndex);
+        return aLong < 167375 ? str2LocalDateTime(rs.getString(columnIndex)) : ts2LocalDateTime(aLong);
     }
 
     @Override
     public LocalDateTime getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
-        return ts2LocalDateTime(cs.getLong(columnIndex));
+        long aLong = cs.getLong(columnIndex);
+        return aLong < 167375 ? str2LocalDateTime(cs.getString(columnIndex)) : ts2LocalDateTime(aLong);
     }
 
     @Nullable
