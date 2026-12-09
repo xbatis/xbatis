@@ -138,7 +138,8 @@ public abstract class BaseDaoImpl<M extends BaseMapper, T, ID> implements IDao<T
 
     @Override
     public T getById(ID id) {
-        return this.getById(id, (Getter<T>[]) null);
+        this.checkIdType();
+        return GetMethodUtil.getById(getBasicMapper(), getTableInfo(), (Serializable) id);
     }
 
     @Override

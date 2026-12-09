@@ -154,7 +154,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         try {
             final String resultMapId = parameterMapping.getResultMapId();
             final ResultMap resultMap = configuration.getResultMap(resultMapId);
-            final ResultSetWrapper rsw = new ResultSetWrapper(rs, configuration);
+            final MybatisResultSetWrapper rsw = new MybatisResultSetWrapper(rs, configuration);
             if (this.resultHandler == null) {
                 final DefaultResultHandler resultHandler = new DefaultResultHandler(objectFactory);
                 handleRowValues(rsw, resultMap, resultHandler, new RowBounds(), null);
@@ -178,7 +178,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         final List<Object> multipleResults = new ArrayList<>();
 
         int resultSetCount = 0;
-        ResultSetWrapper rsw = getFirstResultSet(stmt);
+        MybatisResultSetWrapper rsw = getFirstResultSet(stmt);
 
         List<ResultMap> resultMaps = mappedStatement.getResultMaps();
         int resultMapCount = resultMaps.size();
@@ -213,7 +213,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
     public <E> Cursor<E> handleCursorResultSets(Statement stmt) throws SQLException {
         ErrorContext.instance().activity("handling cursor results").object(mappedStatement.getId());
 
-        ResultSetWrapper rsw = getFirstResultSet(stmt);
+        MybatisResultSetWrapper rsw = getFirstResultSet(stmt);
 
         List<ResultMap> resultMaps = mappedStatement.getResultMaps();
 
@@ -227,7 +227,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return new DefaultCursor<>(this, resultMap, rsw, rowBounds);
     }
 
-    private ResultSetWrapper getFirstResultSet(Statement stmt) throws SQLException {
+    private MybatisResultSetWrapper getFirstResultSet(Statement stmt) throws SQLException {
         ResultSet rs = stmt.getResultSet();
         while (rs == null) {
             // move forward to get the first resultset in case the driver
@@ -239,10 +239,10 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                 break;
             }
         }
-        return rs != null ? new ResultSetWrapper(rs, configuration) : null;
+        return rs != null ? new MybatisResultSetWrapper(rs, configuration) : null;
     }
 
-    private ResultSetWrapper getNextResultSet(Statement stmt) {
+    private MybatisResultSetWrapper getNextResultSet(Statement stmt) {
         // Making this method tolerant of bad JDBC drivers
         try {
             if (stmt.getConnection().getMetaData().supportsMultipleResultSets()) {
@@ -254,7 +254,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                     if (rs == null) {
                         return getNextResultSet(stmt);
                     } else {
-                        return new ResultSetWrapper(rs, configuration);
+                        return new MybatisResultSetWrapper(rs, configuration);
                     }
                 }
             }
@@ -397,7 +397,8 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
     // GET VALUE FROM ROW FOR NESTED RESULT MAP
     //
 
-    protected Object getRowValue(ResultSetWrapper rsw, ResultMap resultMap, String columnPrefix) throws SQLException {
+    protected Object getRowValue(ResultSetWrapper resultSetWrapper, ResultMap resultMap, String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         final ResultLoaderMap lazyLoader = new ResultLoaderMap();
         Object rowValue = createResultObject(rsw, resultMap, lazyLoader, columnPrefix);
         if (rowValue != null && !hasTypeHandlerForResultObject(rsw, resultMap.getType())) {
@@ -413,8 +414,9 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return rowValue;
     }
 
-    protected Object getRowValue(ResultSetWrapper rsw, ResultMap resultMap, CacheKey combinedKey, String columnPrefix,
+    protected Object getRowValue(ResultSetWrapper resultSetWrapper, ResultMap resultMap, CacheKey combinedKey, String columnPrefix,
                                  Object partialObject) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         final String resultMapId = resultMap.getId();
         Object rowValue = partialObject;
         if (rowValue != null) {
@@ -461,26 +463,24 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
     }
 
-    protected String getUpperCase(String column) {
-        return upperCaseColumnCache.computeIfAbsent(column, k -> k.toUpperCase(Locale.ENGLISH));
-    }
 
-    private boolean applyPropertyMappings(ResultSetWrapper rsw, ResultMap resultMap, MetaObject metaObject,
+    private boolean applyPropertyMappings(ResultSetWrapper resultSetWrapper, ResultMap resultMap, MetaObject metaObject,
                                           ResultLoaderMap lazyLoader, String columnPrefix) throws SQLException {
-        final Set<String> mappedColumnNames = rsw.getMappedColumnNames(resultMap, columnPrefix);
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         boolean foundValues = false;
-        final List<ResultMapping> propertyMappings = resultMap.getPropertyResultMappings();
-        for (ResultMapping propertyMapping : propertyMappings) {
-            String column = prependPrefix(propertyMapping.getColumn(), columnPrefix);
+        final List<MybatisResultMapping> mybatisResultMappings = rsw.getMybatisResultMappings(resultMap, columnPrefix);
+        for (MybatisResultMapping mybatisResultMapping : mybatisResultMappings) {
+            ResultMapping propertyMapping = mybatisResultMapping.getResultMapping();
+            String column = mybatisResultMapping.getColumn();
             if (propertyMapping.getNestedResultMapId() != null) {
                 // the user added a column attribute to a nested result map, ignore it
                 column = null;
             }
 
             if (propertyMapping.isCompositeResult()
-                    || column != null && mappedColumnNames.contains(getUpperCase(column))
+                    || column != null && mybatisResultMapping.getColumnIndex() != null
                     || propertyMapping.getResultSet() != null) {
-                Object value = getPropertyMappingValue(rsw.getResultSet(), metaObject, propertyMapping, lazyLoader,
+                Object value = getPropertyMappingValue(rsw.getResultSet(), metaObject, mybatisResultMapping, lazyLoader,
                         columnPrefix);
                 // issue #541 make property optional
                 final String property = propertyMapping.getProperty();
@@ -508,29 +508,30 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
     // PROPERTY MAPPINGS
     //
 
-    private Object getPropertyMappingValue(ResultSet rs, MetaObject metaResultObject, ResultMapping propertyMapping,
+    private Object getPropertyMappingValue(ResultSet rs, MetaObject metaResultObject, MybatisResultMapping mybatisResultMapping,
                                            ResultLoaderMap lazyLoader, String columnPrefix) throws SQLException {
+        ResultMapping propertyMapping = mybatisResultMapping.getResultMapping();
         if (propertyMapping.getNestedQueryId() != null) {
-            return getNestedQueryMappingValue(rs, metaResultObject, propertyMapping, lazyLoader, columnPrefix);
+            return getNestedQueryMappingValue(rs, metaResultObject, mybatisResultMapping, lazyLoader, columnPrefix);
         }
         if (propertyMapping.getResultSet() != null) {
             addPendingChildRelation(rs, metaResultObject, propertyMapping); // TODO is that OK?
             return DEFERRED;
         } else {
             TypeHandler<?> typeHandler = propertyMapping.getTypeHandler();
-            final String column = prependPrefix(propertyMapping.getColumn(), columnPrefix);
             if (typeHandler == null) {
                 typeHandler = typeHandlerRegistry.getTypeHandler(propertyMapping.getJdbcType());
             }
             if (typeHandler == null) {
                 typeHandler = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
             }
-            return typeHandler.getResult(rs, column);
+            return typeHandler.getResult(rs, mybatisResultMapping.getColumnIndex());
         }
     }
 
-    private List<UnMappedColumnAutoMapping> createAutomaticMappings(ResultSetWrapper rsw, ResultMap resultMap,
+    private List<UnMappedColumnAutoMapping> createAutomaticMappings(ResultSetWrapper resultSetWrapper, ResultMap resultMap,
                                                                     MetaObject metaObject, String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         final String mapKey = resultMap.getId() + ":" + columnPrefix;
         List<UnMappedColumnAutoMapping> autoMapping = autoMappingsCache.get(mapKey);
         if (autoMapping == null) {
@@ -562,7 +563,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                 if (columnPrefix != null && !columnPrefix.isEmpty()) {
                     // When columnPrefix is specified,
                     // ignore columns without the prefix.
-                    if (!getUpperCase(columnName).startsWith(columnPrefix)) {
+                    if (!rsw.toUpperCase(columnName).startsWith(columnPrefix)) {
                         continue;
                     }
                     propertyName = columnName.substring(columnPrefix.length());
@@ -598,11 +599,13 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                     final Class<?> propertyType = metaObject.getSetterType(property);
                     if (typeHandlerRegistry.hasTypeHandler(propertyType, rsw.getJdbcType(columnName))) {
                         final TypeHandler<?> typeHandler = rsw.getTypeHandler(propertyType, columnName);
+                        final String upperColumn = rsw.toUpperCase(columnName);
                         autoMapping
-                                .add(new UnMappedColumnAutoMapping(columnName, property, typeHandler, propertyType.isPrimitive()));
+                                .add(new UnMappedColumnAutoMapping(columnName, property, typeHandler, propertyType.isPrimitive(), upperColumn, rsw.getColumnIndex(upperColumn)));
                     } else if (isForMap) {
+                        final String upperColumn = rsw.toUpperCase(columnName);
                         autoMapping
-                                .add(new UnMappedColumnAutoMapping(columnName, property, UnknownTypeHandler.OBJECT_TYPE_HANDLER, false));
+                                .add(new UnMappedColumnAutoMapping(columnName, property, UnknownTypeHandler.OBJECT_TYPE_HANDLER, false, upperColumn, rsw.getColumnIndex(upperColumn)));
                     } else {
                         configuration.getAutoMappingUnknownColumnBehavior().doAction(mappedStatement, columnName, property,
                                 propertyType);
@@ -617,13 +620,14 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return autoMapping;
     }
 
-    private boolean applyAutomaticMappings(ResultSetWrapper rsw, ResultMap resultMap, MetaObject metaObject,
+    private boolean applyAutomaticMappings(ResultSetWrapper resultSetWrapper, ResultMap resultMap, MetaObject metaObject,
                                            String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         List<UnMappedColumnAutoMapping> autoMapping = createAutomaticMappings(rsw, resultMap, metaObject, columnPrefix);
         boolean foundValues = false;
         if (!autoMapping.isEmpty()) {
             for (UnMappedColumnAutoMapping mapping : autoMapping) {
-                final Object value = mapping.typeHandler.getResult(rsw.getResultSet(), mapping.column);
+                final Object value = mapping.typeHandler.getResult(rsw.getResultSet(), mapping.columnIndex);
                 if (value != null) {
                     foundValues = true;
                 }
@@ -747,7 +751,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                 if (constructorMapping.getNestedQueryId() != null) {
                     value = getNestedQueryConstructorValue(rsw.getResultSet(), constructorMapping, columnPrefix);
                 } else if (constructorMapping.getNestedResultMapId() != null) {
-                    String constructorColumnPrefix = getColumnPrefix(columnPrefix, constructorMapping);
+                    String constructorColumnPrefix = getColumnPrefix(rsw, columnPrefix, constructorMapping);
                     final ResultMap resultMap = resolveDiscriminatedResultMap(rsw.getResultSet(),
                             configuration.getResultMap(constructorMapping.getNestedResultMapId()), constructorColumnPrefix);
                     value = getRowValue(rsw, resultMap, constructorColumnPrefix);
@@ -848,7 +852,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
             Param paramAnno = param.getAnnotation(Param.class);
             String paramName = paramAnno == null ? param.getName() : paramAnno.value();
             for (String columnName : rsw.getColumnNames()) {
-                if (columnMatchesParam(columnName, paramName, columnPrefix)) {
+                if (columnMatchesParam(rsw, columnName, paramName, columnPrefix)) {
                     Class<?> paramType = param.getType();
                     TypeHandler<?> typeHandler = rsw.getTypeHandler(paramType, columnName);
                     Object value = typeHandler.getResult(rsw.getResultSet(), columnName);
@@ -878,9 +882,10 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return foundValues;
     }
 
-    private boolean columnMatchesParam(String columnName, String paramName, String columnPrefix) {
+    private boolean columnMatchesParam(ResultSetWrapper resultSetWrapper, String columnName, String paramName, String columnPrefix) {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         if (columnPrefix != null) {
-            if (!getUpperCase(columnName).startsWith(columnPrefix)) {
+            if (!rsw.toUpperCase(columnName).startsWith(columnPrefix)) {
                 return false;
             }
             columnName = columnName.substring(columnPrefix.length());
@@ -924,8 +929,9 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return value;
     }
 
-    private Object getNestedQueryMappingValue(ResultSet rs, MetaObject metaResultObject, ResultMapping propertyMapping,
+    private Object getNestedQueryMappingValue(ResultSet rs, MetaObject metaResultObject, MybatisResultMapping mybatisResultMapping,
                                               ResultLoaderMap lazyLoader, String columnPrefix) throws SQLException {
+        ResultMapping propertyMapping = mybatisResultMapping.getResultMapping();
         final String nestedQueryId = propertyMapping.getNestedQueryId();
         final String property = propertyMapping.getProperty();
         final MappedStatement nestedQuery = configuration.getMappedStatement(nestedQueryId);
@@ -1084,7 +1090,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
             final String nestedResultMapId = resultMapping.getNestedResultMapId();
             if (nestedResultMapId != null && resultMapping.getResultSet() == null) {
                 try {
-                    final String columnPrefix = getColumnPrefix(parentPrefix, resultMapping);
+                    final String columnPrefix = getColumnPrefix(rsw, parentPrefix, resultMapping);
                     final ResultMap nestedResultMap = getNestedResultMap(rsw.getResultSet(), nestedResultMapId, columnPrefix);
                     if (resultMapping.getColumnPrefix() == null) {
                         // try to fill circular reference only when columnPrefix
@@ -1122,7 +1128,8 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
     // HANDLE NESTED RESULT MAPS
     //
 
-    private String getColumnPrefix(String parentPrefix, ResultMapping resultMapping) {
+    private String getColumnPrefix(ResultSetWrapper resultSetWrapper, String parentPrefix, ResultMapping resultMapping) {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         final StringBuilder columnPrefixBuilder = new StringBuilder();
         if (parentPrefix != null) {
             columnPrefixBuilder.append(parentPrefix);
@@ -1130,15 +1137,16 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         if (resultMapping.getColumnPrefix() != null) {
             columnPrefixBuilder.append(resultMapping.getColumnPrefix());
         }
-        return columnPrefixBuilder.length() == 0 ? null : getUpperCase(columnPrefixBuilder.toString());
+        return columnPrefixBuilder.length() == 0 ? null : rsw.toUpperCase(columnPrefixBuilder.toString());
     }
 
     //
     // NESTED RESULT MAP (JOIN MAPPING)
     //
 
-    private boolean anyNotNullColumnHasValue(ResultMapping resultMapping, String columnPrefix, ResultSetWrapper rsw)
+    private boolean anyNotNullColumnHasValue(ResultMapping resultMapping, String columnPrefix, ResultSetWrapper resultSetWrapper)
             throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         Set<String> notNullColumns = resultMapping.getNotNullColumns();
         if (notNullColumns != null && !notNullColumns.isEmpty()) {
             ResultSet rs = rsw.getResultSet();
@@ -1152,7 +1160,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
         if (columnPrefix != null) {
             for (String columnName : rsw.getColumnNames()) {
-                if (getUpperCase(columnName).startsWith(getUpperCase(columnPrefix))) {
+                if (rsw.toUpperCase(columnName).startsWith(rsw.toUpperCase(columnPrefix))) {
                     return true;
                 }
             }
@@ -1212,22 +1220,23 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return resultMappings;
     }
 
-    private void createRowKeyForMappedProperties(ResultMap resultMap, ResultSetWrapper rsw, CacheKey cacheKey,
+    private void createRowKeyForMappedProperties(ResultMap resultMap, ResultSetWrapper resultSetWrapper, CacheKey cacheKey,
                                                  List<ResultMapping> resultMappings, String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         for (ResultMapping resultMapping : resultMappings) {
             if (resultMapping.isSimple()) {
                 final String column = prependPrefix(resultMapping.getColumn(), columnPrefix);
                 TypeHandler<?> th = resultMapping.getTypeHandler();
-                Set<String> mappedColumnNames = rsw.getMappedColumnNames(resultMap, columnPrefix);
+                Integer columnIndex = null;
                 // Issue #114
-                if (column != null && mappedColumnNames.contains(getUpperCase(column))) {
+                if (column != null && (columnIndex = rsw.getColumnIndex(rsw.toUpperCase(column))) != null) {
                     if (th == null) {
                         th = typeHandlerRegistry.getTypeHandler(rsw.getJdbcType(column));
                     }
                     if (th == null) {
                         th = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
                     }
-                    final Object value = th.getResult(rsw.getResultSet(), column);
+                    final Object value = th.getResult(rsw.getResultSet(), columnIndex);
                     if (value != null || configuration.isReturnInstanceForEmptyRow()) {
                         cacheKey.update(column);
                         cacheKey.update(value);
@@ -1237,15 +1246,16 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
     }
 
-    private void createRowKeyForUnmappedProperties(ResultMap resultMap, ResultSetWrapper rsw, CacheKey cacheKey,
+    private void createRowKeyForUnmappedProperties(ResultMap resultMap, ResultSetWrapper resultSetWrapper, CacheKey cacheKey,
                                                    String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         final MetaClass metaType = MetaClass.forClass(resultMap.getType(), reflectorFactory);
         List<String> unmappedColumnNames = rsw.getUnmappedColumnNames(resultMap, columnPrefix);
         for (String column : unmappedColumnNames) {
             String property = column;
             if (columnPrefix != null && !columnPrefix.isEmpty()) {
                 // When columnPrefix is specified, ignore columns without the prefix.
-                if (!getUpperCase(column).startsWith(columnPrefix)) {
+                if (!rsw.toUpperCase(column).startsWith(columnPrefix)) {
                     continue;
                 }
                 property = column.substring(columnPrefix.length());
@@ -1306,7 +1316,8 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return null;
     }
 
-    private boolean hasTypeHandlerForResultObject(ResultSetWrapper rsw, Class<?> resultType) {
+    private boolean hasTypeHandlerForResultObject(ResultSetWrapper resultSetWrapper, Class<?> resultType) {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         if (rsw.getColumnNames().size() == 1) {
             return typeHandlerRegistry.hasTypeHandler(resultType, rsw.getJdbcType(rsw.getColumnNames().get(0)));
         }
@@ -1323,12 +1334,16 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         private final String property;
         private final TypeHandler<?> typeHandler;
         private final boolean primitive;
+        private final String upperColumn;
+        private final Integer columnIndex;
 
-        public UnMappedColumnAutoMapping(String column, String property, TypeHandler<?> typeHandler, boolean primitive) {
+        public UnMappedColumnAutoMapping(String column, String property, TypeHandler<?> typeHandler, boolean primitive, String upperColumn, Integer columnIndex) {
             this.column = column;
             this.property = property;
             this.typeHandler = typeHandler;
             this.primitive = primitive;
+            this.upperColumn = upperColumn;
+            this.columnIndex = columnIndex;
         }
     }
 

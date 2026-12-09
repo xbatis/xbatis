@@ -140,8 +140,9 @@ public final class WhereUtil {
      */
     public static void appendIdWhere(db.sql.api.impl.cmd.struct.Where where, TableInfo tableInfo, Serializable id) {
         TableInfoUtil.checkId(tableInfo);
-        CmdFactory $ = where.getConditionFactory().getCmdFactory();
+        MybatisCmdFactory $ = (MybatisCmdFactory) where.getConditionFactory().getCmdFactory();
         Objects.requireNonNull(id, "id can't be null");
+        $.cacheTableInfo(tableInfo);
         where.eq($.field(tableInfo.getType(), tableInfo.getSingleIdFieldInfo(true).getField().getName(), 1), id);
     }
 

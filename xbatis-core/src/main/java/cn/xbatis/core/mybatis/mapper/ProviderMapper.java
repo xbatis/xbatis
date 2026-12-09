@@ -42,6 +42,7 @@ public interface ProviderMapper {
      * ID查询 返回单个
      *
      * @param queryContext 上下文
+     * @param rowBounds 应该固定为：new RowBounds(0,2)
      * @return 返回单个查询
      * @see MybatisSQLProvider#getByIdCmdQuery (SQLCmdQueryContext, ProviderContext, DbType)
      */

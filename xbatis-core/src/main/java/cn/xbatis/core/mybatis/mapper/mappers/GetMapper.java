@@ -42,7 +42,7 @@ public interface GetMapper<T> extends BaseMapper<T> {
      * @return 单个当前实体类
      */
     default <ID extends Serializable> T getById(ID id) {
-        return this.getById(id, (Getter<T>[]) null);
+        return GetMethodUtil.getById(getBasicMapper(), getTableInfo(), id);
     }
 
     /**

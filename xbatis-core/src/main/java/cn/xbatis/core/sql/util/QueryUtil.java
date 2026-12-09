@@ -76,7 +76,6 @@ public final class QueryUtil {
 
     public static <T, Q extends BaseQuery<Q, T>> Q buildQuery(TableInfo tableInfo, Where where, Consumer<Q> consumer) {
         Q query = buildQuery(where, consumer);
-        query.$().cacheTableInfo(tableInfo);
         return query;
     }
 

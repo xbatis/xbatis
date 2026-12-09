@@ -79,7 +79,7 @@
 
         <!-- bean容器 -->
         <spring-boot.version>2.7.18</spring-boot.version>
-        <solon.version>4.1.1</solon.version>
+        <solon.version>4.2.0</solon.version>
 
         <!-- mybatis 相关 -->
         <mybatis.version>3.5.19</mybatis.version>
@@ -206,7 +206,7 @@
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.11.0</version>
+                        <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>

@@ -22,7 +22,7 @@ public class EntityAllSelectColumns implements Cmd {
     @Override
     public StringBuilder sql(Cmd module, Cmd parent, SqlBuilderContext context, StringBuilder sqlBuilder) {
         String columns = columnsMap.computeIfAbsent(context.getDbType(), key -> {
-            StringBuilder sql = new StringBuilder();
+            StringBuilder sql = new StringBuilder(100);
             for (TableFieldInfo tableFieldInfo : tableInfo.getTableFieldInfos()) {
                 if (tableFieldInfo.getTableFieldAnnotation().select() && tableFieldInfo.getTableFieldAnnotation().exists()) {
                     sql.append(key.wrap(tableFieldInfo.getColumnName())).append(",");

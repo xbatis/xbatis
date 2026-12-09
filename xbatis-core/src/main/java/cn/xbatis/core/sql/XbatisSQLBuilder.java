@@ -21,8 +21,19 @@ import cn.xbatis.core.sql.executor.BaseUpdate;
 import db.sql.api.SqlBuilderContext;
 import db.sql.api.impl.tookit.OptimizeOptions;
 import db.sql.api.impl.tookit.SQLOptimizeUtils;
+import db.sql.api.impl.tookit.SqlConst;
 
 public class XbatisSQLBuilder implements SQLBuilder {
+
+    @Override
+    public StringBuilder buildGetByIdQuerySQL(BaseQuery query, SqlBuilderContext context) {
+        StringBuilder sql = new StringBuilder(128);
+        query.getSelect().sql(null, query, context, sql);
+        sql.append(SqlConst.FROM);
+        query.getFrom().getTables().get(0).sql(null, query, context, sql);
+        query.getWhere().sql(null, query, context, sql);
+        return sql;
+    }
 
     /**
      * 构建query sql

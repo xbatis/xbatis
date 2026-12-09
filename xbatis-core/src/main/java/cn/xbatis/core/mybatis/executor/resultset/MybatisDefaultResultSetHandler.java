@@ -59,7 +59,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
-    private final static String FETCH_MATCH_COLUMN = "m$v";
+    private final static String FETCH_MATCH_COLUMN = "M$V";
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
 
@@ -84,7 +84,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private Map<Class, List<PutValueInfo>> putValueInfoMap;
     private Map<String, Object> putValueSessionCache;
     private Map<Class, List<CreatedEventInfo>> createdEventInfos;
-    private Boolean hasFetchMatchColumn;
+    private int fetchMatchColumn = -1;
     private IDbType dbType;
 
     public MybatisDefaultResultSetHandler(Executor executor, MappedStatement mappedStatement, ParameterHandler parameterHandler, ResultHandler<?> resultHandler, BoundSql boundSql, RowBounds rowBounds) {
@@ -207,7 +207,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     }
 
     private void putEnumValue(Object rowValue, ResultSet resultSet) {
-        if (Objects.isNull(putEnumValueInfoMap)) {
+        if (Objects.isNull(putEnumValueInfoMap) || putEnumValueInfoMap.isEmpty()) {
             return;
         }
         if (Objects.isNull(rowValue)) {
@@ -256,7 +256,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     }
 
     private void putValue(Object rowValue, ResultSet resultSet) {
-        if (Objects.isNull(putValueInfoMap)) {
+        if (Objects.isNull(putValueInfoMap) || putValueInfoMap.isEmpty()) {
             return;
         }
         if (Objects.isNull(rowValue)) {
@@ -321,7 +321,8 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     }
 
     @Override
-    protected Object getRowValue(ResultSetWrapper rsw, ResultMap resultMap, String columnPrefix) throws SQLException {
+    protected Object getRowValue(ResultSetWrapper resultSetWrapper, ResultMap resultMap, String columnPrefix) throws SQLException {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         Object rowValue = super.getRowValue(rsw, resultMap, columnPrefix);
         Map<String, List<FetchInfo>> fetchMap = getFetchGroupInfo(returnType);
         boolean hasFetch = false;
@@ -335,23 +336,21 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         this.putValue(rowValue, rsw.getResultSet());
 
         if (!hasFetch) {
-            // 有Fetch 需要延后执行
+            // 无Fetch 现在执行
             this.onCreatedEvent(rowValue);
             this.onRowEvent(rowValue);
         } else {
+            // 有Fetch 需要延后执行
             rowValues.add(rowValue);
         }
 
         if (baseQuery != null && baseQuery instanceof FetchQuery) {
-            if (hasFetchMatchColumn == null) {
-                List<String> columns = rsw.getColumnNames();
-                hasFetchMatchColumn = columns.contains(FETCH_MATCH_COLUMN);
-                if (!hasFetchMatchColumn) {
-                    hasFetchMatchColumn = columns.contains(getUpperCase(FETCH_MATCH_COLUMN));
-                }
+            if (fetchMatchColumn == -1) {
+                Integer index = rsw.getColumnIndex(FETCH_MATCH_COLUMN);
+                fetchMatchColumn = index == null ? -2 : index;
             }
-            if (hasFetchMatchColumn) {
-                return new FetchTargetValue(rsw.getResultSet().getString(FETCH_MATCH_COLUMN), rowValue);
+            if (fetchMatchColumn != -2) {
+                return new FetchTargetValue(rsw.getResultSet().getString(fetchMatchColumn), rowValue);
             }
         }
 

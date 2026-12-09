@@ -47,16 +47,13 @@ public class EnumTypeHandler<E extends Enum<E>> extends BaseTypeHandler<E> {
         enumSupport = EnumSupport.class.isAssignableFrom(type);
         if (enumSupport) {
             enumSupportType = CODE_TYPE_CACHE.computeIfAbsent(type, key -> {
-                try {
-                    return type.getDeclaredMethod("getCode").getReturnType();
-                } catch (NoSuchMethodException e) {
-                    throw new RuntimeException(e);
-                }
+                return ((EnumSupport) key.getEnumConstants()[0]).getCode().getClass();
             });
         } else {
             enumSupportType = null;
         }
     }
+
 
     private Object getCode(E parameter) {
         if (enumSupport) {

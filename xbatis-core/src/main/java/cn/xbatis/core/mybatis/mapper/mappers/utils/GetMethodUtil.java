@@ -16,7 +16,7 @@ package cn.xbatis.core.mybatis.mapper.mappers.utils;
 
 import cn.xbatis.core.db.reflect.TableInfo;
 import cn.xbatis.core.mybatis.mapper.BasicMapper;
-import cn.xbatis.core.mybatis.mapper.context.SQLCmdQueryContext;
+import cn.xbatis.core.mybatis.mapper.context.GetByIdSQLCmdQueryContext;
 import cn.xbatis.core.sql.executor.BaseQuery;
 import cn.xbatis.core.sql.executor.XbatisTableField;
 import cn.xbatis.core.sql.util.QueryUtil;
@@ -34,6 +34,16 @@ import java.util.function.Consumer;
 
 public final class GetMethodUtil {
 
+    public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Serializable id) {
+        Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
+        BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
+            q.select(tableInfo.getSelectCmd());
+            q.from(tableInfo.getType());
+            q.setReturnType(tableInfo.getType());
+        });
+        return basicMapper.$getById(new GetByIdSQLCmdQueryContext(query), new RowBounds(0, 2));
+    }
+
     public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Serializable id, Getter<T>[] selectFields) {
         Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
         BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
@@ -42,17 +52,21 @@ public final class GetMethodUtil {
             }
             QueryUtil.fillQueryDefault(q, tableInfo, selectFields);
         });
-        return basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
+        return basicMapper.$getById(new GetByIdSQLCmdQueryContext(query), new RowBounds(0, 2));
     }
 
     public static <T> T getById(BasicMapper basicMapper, TableInfo tableInfo, Class<T> targetType, Serializable id) {
+        if (tableInfo.getType() == targetType) {
+            return getById(basicMapper, tableInfo, id);
+        }
+
         Where where = WhereUtil.create(tableInfo, w -> WhereUtil.appendIdWhere(w, tableInfo, id));
         BaseQuery<?, T> query = QueryUtil.buildNoOptimizationQuery(tableInfo, where, q -> {
             SelectClassUtil.select(q, targetType);
             QueryUtil.fillQueryDefault(q, tableInfo);
             q.setReturnType(targetType);
         });
-        return basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
+        return basicMapper.$getById(new GetByIdSQLCmdQueryContext(query), new RowBounds(0, 2));
     }
 
     public static <T, V> V getValueById(BasicMapper basicMapper, TableInfo tableInfo, Serializable id, GetterFun<T, V> getter) {
@@ -69,7 +83,7 @@ public final class GetMethodUtil {
                 q.setReturnType(fieldInfo.getType());
             }
         });
-        Object value = basicMapper.$getById(new SQLCmdQueryContext(query), new RowBounds(0, 2));
+        Object value = basicMapper.$getById(new GetByIdSQLCmdQueryContext(query), new RowBounds(0, 2));
         if (query.getReturnType() == fieldInfo.getType()) {
             return getter.apply((T) value);
         }

@@ -24,6 +24,15 @@ import db.sql.api.impl.tookit.OptimizeOptions;
 public interface SQLBuilder {
 
     /**
+     * 构建get by id query sql
+     *
+     * @param query   查询
+     * @param context 上下文
+     * @return sql
+     */
+    StringBuilder buildGetByIdQuerySQL(BaseQuery query, SqlBuilderContext context);
+
+    /**
      * 构建query sql
      *
      * @param query           查询
