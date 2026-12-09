@@ -74,13 +74,11 @@ public class MybatisSelectKeyGenerator extends SelectKeyGenerator {
 
     protected void generatedKeys(Executor executor, MappedStatement ms, SetIdMethod setIdMethod) throws SQLException {
         final Configuration configuration = ms.getConfiguration();
+        // Do not close keyExecutor.
+        // The transaction will be closed by parent executor.
         Executor keyExecutor = configuration.newExecutor(executor.getTransaction(), ExecutorType.SIMPLE);
-        try {
-            for (int i = 0; i < setIdMethod.getInsertSize(); i++) {
-                setIdMethod.setId(getId(keyExecutor, setIdMethod, i).get(0), i);
-            }
-        } finally {
-            keyExecutor.close(false);
+        for (int i = 0; i < setIdMethod.getInsertSize(); i++) {
+            setIdMethod.setId(getId(keyExecutor, setIdMethod, i).get(0), i);
         }
     }
 
