@@ -44,10 +44,7 @@ import db.sql.api.impl.tookit.SqlConst;
 import db.sql.api.tookit.CmdUtils;
 import db.sql.api.tookit.LambdaUtil;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -1017,15 +1014,16 @@ public abstract class AbstractQuery<SELF extends AbstractQuery<SELF, CMD_FACTORY
         return this.limit;
     }
 
-    @Override
-    public <COLUMN extends Cmd> SELF orderBy(List<COLUMN> cmds) {
+    /**
+     * 用于自己组装 orderBy 字段和 方向的 情况
+     *
+     * @param cmds
+     * @return
+     */
+    public SELF orderBy(Collection<OrderByValue> cmds) {
         if (cmds != null && !cmds.isEmpty()) {
-            for (Cmd cmd : cmds) {
-                if (cmd instanceof OrderByValue) {
-                    this.$orderBy().orderBy((OrderByValue) cmd);
-                } else {
-                    this.$orderBy().orderBy(ascOrderByDirection(), cmd);
-                }
+            for (OrderByValue cmd : cmds) {
+                this.$orderBy().orderBy(cmd);
             }
         }
         return (SELF) this;
