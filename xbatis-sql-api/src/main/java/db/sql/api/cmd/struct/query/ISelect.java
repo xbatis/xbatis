@@ -18,21 +18,21 @@ import db.sql.api.Cmd;
 
 import java.util.List;
 
-public interface ISelect<SELF extends ISelect> extends Cmd {
+public interface ISelect<SELF extends ISelect, COLUMN extends Cmd> extends Cmd {
 
     SELF distinct();
 
     boolean isDistinct();
 
-    SELF select(Cmd column);
+    SELF select(COLUMN column);
 
-    SELF select(Cmd... columns);
+    SELF select(COLUMN... columns);
 
-    SELF select(List<Cmd> columns);
+    <C extends COLUMN> SELF select(List<C> columns);
 
-    List<Cmd> getSelectField();
+    List<COLUMN> getSelectField();
 
-    SELF selectIgnore(Cmd column);
+    SELF selectIgnore(COLUMN column);
 
     SELF top(int count);
 }

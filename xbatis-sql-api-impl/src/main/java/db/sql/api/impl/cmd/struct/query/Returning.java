@@ -25,7 +25,7 @@ import db.sql.api.tookit.CmdUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Returning implements IReturning<Returning> {
+public class Returning implements IReturning<Returning, Cmd> {
 
     private final List<Cmd> returningFields = new ArrayList<>(6);
 
@@ -53,7 +53,7 @@ public class Returning implements IReturning<Returning> {
     }
 
     @Override
-    public Returning returning(List<Cmd> fields) {
+    public <COLUMN extends Cmd> Returning returning(List<COLUMN> fields) {
         this.returningFields.addAll(fields);
         return this;
     }

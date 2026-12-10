@@ -66,7 +66,7 @@ public final class Methods {
      * @param columnSize 列的个数
      * @return RowValues
      */
-    public static RowValues rowValues(List<Cmd> values, int columnSize) {
+    public static <COLUMN extends Cmd> RowValues<Cmd> rowValues(List<COLUMN> values, int columnSize) {
         return new RowValues(values, columnSize);
     }
 

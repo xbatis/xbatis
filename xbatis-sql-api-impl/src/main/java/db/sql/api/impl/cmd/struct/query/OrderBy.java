@@ -24,7 +24,7 @@ import db.sql.api.tookit.CmdUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OrderBy implements IOrderBy<OrderBy> {
+public class OrderBy implements IOrderBy<OrderBy, Cmd> {
 
     private final List<OrderByValue> orderByValues = new ArrayList<>(2);
 

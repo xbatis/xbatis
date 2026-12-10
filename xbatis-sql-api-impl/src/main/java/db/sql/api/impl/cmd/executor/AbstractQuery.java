@@ -1018,7 +1018,7 @@ public abstract class AbstractQuery<SELF extends AbstractQuery<SELF, CMD_FACTORY
     }
 
     @Override
-    public SELF orderBy(List<Cmd> cmds) {
+    public <COLUMN extends Cmd> SELF orderBy(List<COLUMN> cmds) {
         if (cmds != null && !cmds.isEmpty()) {
             for (Cmd cmd : cmds) {
                 if (cmd instanceof OrderByValue) {

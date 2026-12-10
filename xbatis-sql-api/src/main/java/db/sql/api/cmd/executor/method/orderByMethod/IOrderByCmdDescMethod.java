@@ -58,11 +58,11 @@ public interface IOrderByCmdDescMethod<SELF extends IOrderByCmdDescMethod, COLUM
         return this.orderBy(descOrderByDirection(), columns);
     }
 
-    default SELF orderByDesc(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderByDesc(List<C> columns) {
         return this.orderBy(descOrderByDirection(), columns);
     }
 
-    default SELF orderByDesc(boolean when, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderByDesc(boolean when, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }

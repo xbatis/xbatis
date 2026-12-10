@@ -39,7 +39,7 @@ public interface IQuery<SELF extends IQuery
 
         WITH extends IWith<WITH>,
 
-        SELECT extends ISelect<SELECT>,
+        SELECT extends ISelect<SELECT, COLUMN>,
         FROM extends IFrom,
         JOIN extends IJoin<JOIN, ON, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         ON extends IOn<ON, JOIN, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
@@ -47,7 +47,7 @@ public interface IQuery<SELF extends IQuery
         WHERE extends IWhere<WHERE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         GROUPBY extends IGroupBy<GROUPBY, COLUMN>,
         HAVING extends IHaving<HAVING>,
-        ORDERBY extends IOrderBy<ORDERBY>,
+        ORDERBY extends IOrderBy<ORDERBY, COLUMN>,
         LIMIT extends ILimit<LIMIT>,
         FORUPDATE extends IForUpdate<FORUPDATE>,
         FORSHARE extends IForShare<FORSHARE>,
@@ -110,7 +110,7 @@ public interface IQuery<SELF extends IQuery
     }
 
     @Override
-    default SELF select(Cmd column) {
+    default SELF select(COLUMN column) {
         $select().select(column);
         return (SELF) this;
     }
@@ -120,7 +120,7 @@ public interface IQuery<SELF extends IQuery
         if (!when) {
             return (SELF) this;
         }
-        return this.select($().allField($().table(entity, storey)));
+        return this.select((COLUMN) $().allField($().table(entity, storey)));
     }
 
     @Override
@@ -131,7 +131,7 @@ public interface IQuery<SELF extends IQuery
 
     @Override
     default <T> SELF selectIgnore(Getter<T> column, int storey) {
-        this.$select().selectIgnore($().field(column, storey));
+        this.$select().selectIgnore((COLUMN) $().field(column, storey));
         return (SELF) this;
     }
 
@@ -161,7 +161,7 @@ public interface IQuery<SELF extends IQuery
     }
 
     @Override
-    default SELF groupBy(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF groupBy(List<C> columns) {
         $groupBy().groupBy(columns);
         return (SELF) this;
     }
@@ -185,7 +185,7 @@ public interface IQuery<SELF extends IQuery
     }
 
     @Override
-    default SELF orderBy(IOrderByDirection orderByDirection, Cmd column) {
+    default SELF orderBy(IOrderByDirection orderByDirection, COLUMN column) {
         $orderBy().orderBy(orderByDirection, column);
         return (SELF) this;
     }

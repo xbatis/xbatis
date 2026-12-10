@@ -62,14 +62,14 @@ public interface ISelectCmdMethod<SELF extends ISelectCmdMethod, COLUMN extends 
         return (SELF) this;
     }
 
-    default SELF select(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF select(List<C> columns) {
         for (COLUMN column : columns) {
             this.select(column);
         }
         return (SELF) this;
     }
 
-    default SELF select(boolean when, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF select(boolean when, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }

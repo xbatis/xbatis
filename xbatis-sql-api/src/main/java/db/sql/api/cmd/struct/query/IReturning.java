@@ -18,16 +18,16 @@ import db.sql.api.Cmd;
 
 import java.util.List;
 
-public interface IReturning<SELF extends IReturning> extends Cmd {
+public interface IReturning<SELF extends IReturning, COLUMN extends Cmd> extends Cmd {
 
-    SELF returning(Cmd column);
+    SELF returning(COLUMN column);
 
-    SELF returning(Cmd... columns);
+    SELF returning(COLUMN... columns);
 
-    SELF returning(List<Cmd> columns);
+    <C extends COLUMN> SELF returning(List<C> columns);
 
-    List<Cmd> getReturningField();
+    List<COLUMN> getReturningField();
 
-    SELF returningIgnore(Cmd column);
+    SELF returningIgnore(COLUMN column);
 
 }

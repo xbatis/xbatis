@@ -21,13 +21,13 @@ import db.sql.api.tookit.CmdUtils;
 
 import java.util.List;
 
-public class RowValues implements Cmd {
+public class RowValues<COLUMN extends Cmd> implements Cmd {
 
-    private final List<Cmd> values;
+    private final List<COLUMN> values;
 
     private final int columnSize;
 
-    public RowValues(List<Cmd> values, int columnSize) {
+    public RowValues(List<COLUMN> values, int columnSize) {
         this.values = values;
         this.columnSize = columnSize;
         int length = values == null ? 0 : values.size();

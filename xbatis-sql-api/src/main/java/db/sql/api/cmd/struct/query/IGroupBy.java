@@ -18,7 +18,7 @@ import db.sql.api.Cmd;
 
 import java.util.List;
 
-public interface IGroupBy<SELF extends IGroupBy, COLUMN> extends Cmd {
+public interface IGroupBy<SELF extends IGroupBy, COLUMN extends Cmd> extends Cmd {
 
     SELF groupBy(COLUMN column);
 
@@ -30,7 +30,7 @@ public interface IGroupBy<SELF extends IGroupBy, COLUMN> extends Cmd {
         return (SELF) this;
     }
 
-    default SELF groupBy(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF groupBy(List<C> columns) {
         for (COLUMN column : columns) {
             this.groupBy(column);
         }

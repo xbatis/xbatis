@@ -55,14 +55,14 @@ public interface IGroupByCmdMethod<SELF extends IGroupByCmdMethod, COLUMN extend
     }
 
 
-    default SELF groupBy(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF groupBy(List<C> columns) {
         for (COLUMN column : columns) {
             this.groupBy(column);
         }
         return (SELF) this;
     }
 
-    default SELF groupBy(boolean when, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF groupBy(boolean when, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }

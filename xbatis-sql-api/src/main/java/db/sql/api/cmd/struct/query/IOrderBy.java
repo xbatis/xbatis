@@ -19,20 +19,20 @@ import db.sql.api.cmd.basic.IOrderByDirection;
 
 import java.util.List;
 
-public interface IOrderBy<SELF extends IOrderBy> extends Cmd {
+public interface IOrderBy<SELF extends IOrderBy, COLUMN extends Cmd> extends Cmd {
 
-    SELF orderBy(IOrderByDirection orderByDirection, Cmd column);
+    SELF orderBy(IOrderByDirection orderByDirection, COLUMN column);
 
-    default SELF orderBy(IOrderByDirection orderByDirection, Cmd... columns) {
-        for (Cmd column : columns) {
+    default SELF orderBy(IOrderByDirection orderByDirection, COLUMN... columns) {
+        for (COLUMN column : columns) {
             this.orderBy(orderByDirection, column);
         }
         return (SELF) this;
     }
 
 
-    default SELF orderBy(List<Cmd> columns, IOrderByDirection orderByDirection) {
-        for (Cmd column : columns) {
+    default <C extends COLUMN> SELF orderBy(List<C> columns, IOrderByDirection orderByDirection) {
+        for (COLUMN column : columns) {
             this.orderBy(orderByDirection, column);
         }
         return (SELF) this;

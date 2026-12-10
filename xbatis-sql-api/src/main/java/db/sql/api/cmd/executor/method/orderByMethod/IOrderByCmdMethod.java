@@ -61,11 +61,11 @@ public interface IOrderByCmdMethod<SELF extends IOrderByCmdMethod, COLUMN extend
         return this.orderBy(columns);
     }
 
-    default SELF orderBy(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderBy(List<C> columns) {
         return this.orderBy(ascOrderByDirection(), columns);
     }
 
-    default SELF orderBy(boolean when, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderBy(boolean when, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }
@@ -97,14 +97,14 @@ public interface IOrderByCmdMethod<SELF extends IOrderByCmdMethod, COLUMN extend
         return this.orderBy(orderByDirection, columns);
     }
 
-    default SELF orderBy(IOrderByDirection orderByDirection, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderBy(IOrderByDirection orderByDirection, List<C> columns) {
         for (COLUMN column : columns) {
             this.orderBy(orderByDirection, column);
         }
         return (SELF) this;
     }
 
-    default SELF orderBy(boolean when, IOrderByDirection orderByDirection, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderBy(boolean when, IOrderByDirection orderByDirection, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }

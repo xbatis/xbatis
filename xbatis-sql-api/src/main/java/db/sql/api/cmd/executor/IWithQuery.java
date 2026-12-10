@@ -60,7 +60,7 @@ public interface IWithQuery<SELF extends IWithQuery<SELF, TABLE, TABLE_FIELD, WI
 
         WITH extends IWith<WITH>,
         RECURSIVE extends Cmd,
-        SELECT extends ISelect<SELECT>,
+        SELECT extends ISelect<SELECT, COLUMN>,
         FROM extends IFrom,
         JOIN extends IJoin<JOIN, ON, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         ON extends IOn<ON, JOIN, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
@@ -68,7 +68,7 @@ public interface IWithQuery<SELF extends IWithQuery<SELF, TABLE, TABLE_FIELD, WI
         WHERE extends IWhere<WHERE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         GROUPBY extends IGroupBy<GROUPBY, COLUMN>,
         HAVING extends IHaving<HAVING>,
-        ORDERBY extends IOrderBy<ORDERBY>,
+        ORDERBY extends IOrderBy<ORDERBY, COLUMN>,
         LIMIT extends ILimit<LIMIT>,
         FORUPDATE extends IForUpdate<FORUPDATE>,
         FORSHARE extends IForShare<FORSHARE>,

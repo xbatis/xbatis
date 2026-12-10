@@ -58,11 +58,11 @@ public interface IOrderByCmdAscMethod<SELF extends IOrderByCmdAscMethod, COLUMN 
         return this.orderBy(ascOrderByDirection(), columns);
     }
 
-    default SELF orderByAsc(List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderByAsc(List<C> columns) {
         return this.orderBy(ascOrderByDirection(), columns);
     }
 
-    default SELF orderByAsc(boolean when, List<COLUMN> columns) {
+    default <C extends COLUMN> SELF orderByAsc(boolean when, List<C> columns) {
         if (!when) {
             return (SELF) this;
         }

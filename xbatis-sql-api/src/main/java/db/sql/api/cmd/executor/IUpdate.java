@@ -42,7 +42,7 @@ public interface IUpdate<SELF extends IUpdate,
         JOIN extends IJoin<JOIN, ON, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         ON extends IOn<ON, JOIN, TABLE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
         WHERE extends IWhere<WHERE, TABLE_FIELD, COLUMN, V, CONDITION_CHAIN>,
-        RETURNING extends IReturning<RETURNING>
+        RETURNING extends IReturning<RETURNING, COLUMN>
         >
 
         extends IUpdateMethod<SELF, TABLE, TABLE_FIELD, V>,

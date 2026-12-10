@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class Select implements ISelect<Select> {
+public class Select implements ISelect<Select, Cmd> {
 
     private final List<Cmd> selectFields = new ArrayList<>(6);
 
@@ -91,7 +91,7 @@ public class Select implements ISelect<Select> {
     }
 
     @Override
-    public Select select(List<Cmd> fields) {
+    public <COLUMN extends Cmd> Select select(List<COLUMN> fields) {
         this.selectFields.addAll(fields);
         return this;
     }
