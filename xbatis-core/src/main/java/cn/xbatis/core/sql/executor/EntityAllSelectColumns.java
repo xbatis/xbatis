@@ -25,7 +25,7 @@ public class EntityAllSelectColumns implements Cmd {
             StringBuilder sql = new StringBuilder(100);
             for (TableFieldInfo tableFieldInfo : tableInfo.getTableFieldInfos()) {
                 if (tableFieldInfo.getTableFieldAnnotation().select() && tableFieldInfo.getTableFieldAnnotation().exists()) {
-                    sql.append(key.wrap(tableFieldInfo.getColumnName())).append(",");
+                    sql.append("t.").append(key.wrap(tableFieldInfo.getColumnName())).append(",");
                 }
             }
             if (sql.length() > 0) {
