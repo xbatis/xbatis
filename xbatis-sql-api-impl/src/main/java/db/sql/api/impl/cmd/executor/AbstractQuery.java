@@ -1015,21 +1015,6 @@ public abstract class AbstractQuery<SELF extends AbstractQuery<SELF, CMD_FACTORY
     }
 
     /**
-     * 用于自己组装 orderBy 字段和 方向的 情况
-     *
-     * @param cmds
-     * @return
-     */
-    public SELF orderBy(Collection<OrderByValue> cmds) {
-        if (cmds != null && !cmds.isEmpty()) {
-            for (OrderByValue cmd : cmds) {
-                this.$orderBy().orderBy(cmd);
-            }
-        }
-        return (SELF) this;
-    }
-
-    /**
      * orderBy 列
      *
      * @param column 列
