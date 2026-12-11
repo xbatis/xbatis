@@ -17,21 +17,33 @@ package db.sql.api.tookit;
 import java.util.Locale;
 
 public class PropertyNamer {
+    public final static String GETTER_START = "get";
+    public final static String SETTER_START = "set";
+    public final static String GETTER_BOOLEAN_START = "is";
+
     private PropertyNamer() {
     }
 
-    public static String methodToProperty(String name) {
-        if (name.startsWith("get") || name.startsWith("set")) {
-            name = name.substring(3);
-        } else if (name.startsWith("is")) {
-            name = name.substring(2);
+    public static String methodToProperty(String methodName) {
+        if (methodName.startsWith(GETTER_START)) {
+            return getPropertyFormMethod(methodName, 3);
+        } else if (methodName.startsWith(GETTER_BOOLEAN_START)) {
+            return getPropertyFormMethod(methodName, 2);
+        } else if (methodName.startsWith(SETTER_START)) {
+            return getPropertyFormMethod(methodName, 3);
         } else {
-            return name;
+            return methodName;
         }
-        if (name.length() >= 1) {
-            name = name.substring(0, 1).toLowerCase(Locale.ENGLISH) + name.substring(1);
+    }
+
+    public static String getPropertyFormMethod(String methodName, int startIndex) {
+        if (startIndex > 0) {
+            methodName = methodName.substring(startIndex);
+            if (methodName.length() >= 1) {
+                methodName = methodName.substring(0, 1).toLowerCase(Locale.ENGLISH) + methodName.substring(1);
+            }
         }
-        return name;
+        return methodName;
     }
 
     public static boolean isProperty(String name) {

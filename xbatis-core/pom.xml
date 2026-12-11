@@ -26,7 +26,7 @@
 
     <properties>
         <spring.version>5.3.39</spring.version>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
     </properties>
 
     <url>https://gitee.com/xbatis</url>
