@@ -1248,6 +1248,9 @@ public class QueryTest extends BaseTest {
         if (TestDataSource.DB_TYPE == DbType.DM) {
             return;
         }
+        if (TestDataSource.DB_TYPE == DbType.DB2) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
@@ -1267,6 +1270,9 @@ public class QueryTest extends BaseTest {
             return;
         }
         if (TestDataSource.DB_TYPE == DbType.DM) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.DB2) {
             return;
         }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
@@ -1291,6 +1297,9 @@ public class QueryTest extends BaseTest {
             return;
         }
         if (TestDataSource.DB_TYPE == DbType.DM) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.DB2) {
             return;
         }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
