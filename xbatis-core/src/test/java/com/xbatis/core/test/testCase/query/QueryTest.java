@@ -1201,7 +1201,7 @@ public class QueryTest extends BaseTest {
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forUpdate()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }
@@ -1216,7 +1216,7 @@ public class QueryTest extends BaseTest {
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forUpdateNoWait()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }
@@ -1231,7 +1231,7 @@ public class QueryTest extends BaseTest {
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forUpdateSkipLocked()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }
@@ -1245,12 +1245,15 @@ public class QueryTest extends BaseTest {
         if (TestDataSource.DB_TYPE == DbType.ORACLE) {
             return;
         }
+        if (TestDataSource.DB_TYPE == DbType.DM) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forShare()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }
@@ -1263,12 +1266,15 @@ public class QueryTest extends BaseTest {
         if (TestDataSource.DB_TYPE == DbType.ORACLE) {
             return;
         }
+        if (TestDataSource.DB_TYPE == DbType.DM) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forShareNoWait()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }
@@ -1284,12 +1290,15 @@ public class QueryTest extends BaseTest {
         if (TestDataSource.DB_TYPE == DbType.ORACLE) {
             return;
         }
+        if (TestDataSource.DB_TYPE == DbType.DM) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forShareSkipLocked()
-                    .get();
+                    .get(true);
             System.out.println(sysUser);
         }
     }

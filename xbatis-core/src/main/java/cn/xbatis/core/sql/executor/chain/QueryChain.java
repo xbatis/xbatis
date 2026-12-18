@@ -221,7 +221,21 @@ public class QueryChain<T> extends BaseQuery<QueryChain<T>, T> {
      * @return 单条记录
      */
     public T get() {
+        return get(false);
+    }
+
+    /**
+     * 获取单个对象
+     *
+     * @param onlyOne 是否确定只有1条
+     * @return 单条记录
+     */
+    public T get(boolean onlyOne) {
         this.setDefault(false);
+        if (onlyOne) {
+            //不分页
+            this.limit(-1);
+        }
         return mapper.get(this);
     }
 
@@ -231,7 +245,17 @@ public class QueryChain<T> extends BaseQuery<QueryChain<T>, T> {
      * @return Optional
      */
     public Optional<T> getOptional() {
-        return Optional.ofNullable(this.get());
+        return getOptional(false);
+    }
+
+    /**
+     * 获取单个记录的 Optional对象
+     *
+     * @param onlyOne 是否确定只有1条
+     * @return Optional
+     */
+    public Optional<T> getOptional(boolean onlyOne) {
+        return Optional.ofNullable(this.get(onlyOne));
     }
 
     /**
