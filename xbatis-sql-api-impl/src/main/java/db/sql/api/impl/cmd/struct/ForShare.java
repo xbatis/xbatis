@@ -15,6 +15,7 @@
 package db.sql.api.impl.cmd.struct;
 
 import db.sql.api.Cmd;
+import db.sql.api.DbType;
 import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.struct.IForShare;
 import db.sql.api.impl.tookit.SqlConst;
@@ -31,17 +32,46 @@ public class ForShare implements IForShare<ForShare> {
 
     @Override
     public StringBuilder sql(Cmd module, Cmd parent, SqlBuilderContext context, StringBuilder sqlBuilder) {
+        if (context.getDbType() == DbType.SQL_SERVER) {
+            return sqlBuilder;
+        }
+
         if (options != null) {
             if (!options.toUpperCase(Locale.ENGLISH).contains("FOR")) {
                 sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE);
             }
             sqlBuilder = sqlBuilder.append(SqlConst.BLANK).append(options);
         } else if (noWait) {
-            sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE).append(SqlConst.NO_WAIT);
+            if (context.getDbType() == DbType.MARIA_DB) {
+                sqlBuilder = sqlBuilder.append(" LOCK IN SHARE MODE NOWAIT");
+            } else {
+                sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE).append(SqlConst.NO_WAIT);
+            }
         } else if (skipLocked) {
-            sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE).append(SqlConst.SKIP_LOCKED);
+            if (context.getDbType() == DbType.MARIA_DB) {
+                sqlBuilder = sqlBuilder.append(" LOCK IN SHARE MODE SKIP LOCKED");
+            } else {
+                sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE).append(SqlConst.SKIP_LOCKED);
+            }
         } else {
-            sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE);
+            if (context.getDbType() == DbType.MARIA_DB) {
+                sqlBuilder = sqlBuilder.append(" LOCK IN SHARE MODE");
+            } else {
+                sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.SHARE);
+            }
+        }
+        return sqlBuilder;
+    }
+
+    public StringBuilder buildSQLServerForShare(Cmd module, Cmd parent, StringBuilder sqlBuilder) {
+        if (options != null) {
+            sqlBuilder = sqlBuilder.append(SqlConst.BLANK).append(options);
+        } else if (noWait) {
+            sqlBuilder = sqlBuilder.append(" WITH (ROWLOCK, HOLDLOCK, NOWAIT)");
+        } else if (skipLocked) {
+            sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK, READPAST)");
+        } else {
+            sqlBuilder = sqlBuilder.append(" WITH (ROWLOCK, HOLDLOCK)");
         }
         return sqlBuilder;
     }

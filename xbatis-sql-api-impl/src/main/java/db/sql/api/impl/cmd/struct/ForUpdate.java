@@ -35,6 +35,7 @@ public class ForUpdate implements IForUpdate<ForUpdate> {
         if (context.getDbType() == DbType.SQL_SERVER) {
             return sqlBuilder;
         }
+
         if (options != null) {
             if (!options.toUpperCase(Locale.ENGLISH).contains("FOR")) {
                 sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.BLANK).append(SqlConst.UPDATE);
@@ -56,7 +57,7 @@ public class ForUpdate implements IForUpdate<ForUpdate> {
         } else if (noWait) {
             sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK, NOWAIT)");
         } else if (skipLocked) {
-            sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK, READPAST)");
+            throw new RuntimeException("Not support for update skip locked in SQL SERVER");
         } else {
             sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK)");
         }

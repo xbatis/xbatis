@@ -1193,6 +1193,9 @@ public class QueryTest extends BaseTest {
 
     @Test
     public void forUpdate() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
@@ -1205,6 +1208,9 @@ public class QueryTest extends BaseTest {
 
     @Test
     public void forUpdate1() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
@@ -1217,11 +1223,72 @@ public class QueryTest extends BaseTest {
 
     @Test
     public void forUpdate2() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             SysUser sysUser = QueryChain.of(sysUserMapper)
                     .eq(SysUser::getId, 1)
                     .forUpdateSkipLocked()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
+
+
+    @Test
+    public void forShare() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.ORACLE) {
+            return;
+        }
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forShare()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
+
+    @Test
+    public void forShare1() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.ORACLE) {
+            return;
+        }
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forShareNoWait()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
+
+    @Test
+    public void forShare2() {
+        if (TestDataSource.DB_TYPE == DbType.SQLITE) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.SQL_SERVER) {
+            return;
+        }
+        if (TestDataSource.DB_TYPE == DbType.ORACLE) {
+            return;
+        }
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forShareSkipLocked()
                     .get();
             System.out.println(sysUser);
         }

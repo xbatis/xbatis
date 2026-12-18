@@ -136,6 +136,12 @@ public class MybatisSQLProvider {
     public static String getCmdQuery(SQLCmdQueryContext queryContext, IDbType dbType) {
         //SQL_SERVER 需要order by 才能分页 所以不加
         if (dbType != DbType.SQL_SERVER) {
+            if (dbType == DbType.ORACLE) {
+                // oracle for update share 不支持分页
+                if (queryContext.getExecution().getForUpdate() != null || queryContext.getExecution().getForShare() != null) {
+                    return cmdQuery(queryContext, dbType);
+                }
+            }
             if (Objects.isNull(queryContext.getExecution().getLimit())) {
                 // 没有join 或 有join没有内嵌类 是添加 limit 2
                 if (queryContext.getExecution().getReturnType() != null && queryContext.getExecution().getJoins() != null) {

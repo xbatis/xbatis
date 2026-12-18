@@ -160,7 +160,7 @@ public class BaseTest {
 //        // 7 Mapper使用
 //        mapper.getById(1);
 
-        DbTypes.register(MyDbType.class);
+        //DbTypes.register(MyDbType.class);
         DbTypes.addKeyword("value3");
     }
 

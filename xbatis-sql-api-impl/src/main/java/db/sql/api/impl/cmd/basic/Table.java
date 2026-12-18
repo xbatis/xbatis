@@ -165,6 +165,9 @@ public class Table implements ITable<Table, TableField>, IDataset<Table, TableFi
             if (abstractQuery.getForUpdate() != null) {
                 abstractQuery.getForUpdate().buildSQLServerForUpdate(module, parent, sqlBuilder);
             }
+            if (abstractQuery.getForShare() != null) {
+                abstractQuery.getForShare().buildSQLServerForShare(module, parent, sqlBuilder);
+            }
         }
         return sqlBuilder;
     }
