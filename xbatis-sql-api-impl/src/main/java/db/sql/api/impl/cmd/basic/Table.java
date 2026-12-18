@@ -16,13 +16,11 @@ package db.sql.api.impl.cmd.basic;
 
 
 import cn.xbatis.db.DatabaseCaseRule;
-import db.sql.api.Cmd;
-import db.sql.api.Getter;
-import db.sql.api.IDbType;
-import db.sql.api.SqlBuilderContext;
+import db.sql.api.*;
 import db.sql.api.cmd.basic.IDataset;
 import db.sql.api.cmd.basic.ITable;
 import db.sql.api.impl.SQLConfig;
+import db.sql.api.impl.cmd.executor.AbstractQuery;
 import db.sql.api.impl.cmd.struct.From;
 import db.sql.api.impl.cmd.struct.Join;
 import db.sql.api.impl.tookit.SqlConst;
@@ -159,6 +157,13 @@ public class Table implements ITable<Table, TableField>, IDataset<Table, TableFi
         if (parent instanceof From || parent instanceof Join) {
             if (Objects.nonNull(forceIndex) && !SqlConst.S_EMPTY.equals(forceIndex)) {
                 sqlBuilder.append(SqlConst.FORCE_INDEX(context.getDbType(), forceIndex));
+            }
+        }
+
+        if (context.getDbType() == DbType.SQL_SERVER && module instanceof AbstractQuery) {
+            AbstractQuery abstractQuery = (AbstractQuery) module;
+            if (abstractQuery.getForUpdate() != null) {
+                abstractQuery.getForUpdate().buildSQLServerForUpdate(module, parent, sqlBuilder);
             }
         }
         return sqlBuilder;

@@ -1190,4 +1190,40 @@ public class QueryTest extends BaseTest {
 
         }
     }
+
+    @Test
+    public void forUpdate() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forUpdate()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
+
+    @Test
+    public void forUpdate1() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forUpdateNoWait()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
+
+    @Test
+    public void forUpdate2() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            SysUser sysUser = QueryChain.of(sysUserMapper)
+                    .eq(SysUser::getId, 1)
+                    .forUpdateSkipLocked()
+                    .get();
+            System.out.println(sysUser);
+        }
+    }
 }

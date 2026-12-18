@@ -15,6 +15,7 @@
 package db.sql.api.impl.cmd.struct;
 
 import db.sql.api.Cmd;
+import db.sql.api.DbType;
 import db.sql.api.SqlBuilderContext;
 import db.sql.api.cmd.struct.IForUpdate;
 import db.sql.api.impl.tookit.SqlConst;
@@ -31,6 +32,9 @@ public class ForUpdate implements IForUpdate<ForUpdate> {
 
     @Override
     public StringBuilder sql(Cmd module, Cmd parent, SqlBuilderContext context, StringBuilder sqlBuilder) {
+        if (context.getDbType() == DbType.SQL_SERVER) {
+            return sqlBuilder;
+        }
         if (options != null) {
             if (!options.toUpperCase(Locale.ENGLISH).contains("FOR")) {
                 sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.BLANK).append(SqlConst.UPDATE);
@@ -42,6 +46,19 @@ public class ForUpdate implements IForUpdate<ForUpdate> {
             sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.BLANK).append(SqlConst.UPDATE).append(SqlConst.SKIP_LOCKED);
         } else {
             sqlBuilder = sqlBuilder.append(SqlConst.FOR).append(SqlConst.BLANK).append(SqlConst.UPDATE);
+        }
+        return sqlBuilder;
+    }
+
+    public StringBuilder buildSQLServerForUpdate(Cmd module, Cmd parent, StringBuilder sqlBuilder) {
+        if (options != null) {
+            sqlBuilder = sqlBuilder.append(SqlConst.BLANK).append(options);
+        } else if (noWait) {
+            sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK, NOWAIT)");
+        } else if (skipLocked) {
+            sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK, READPAST)");
+        } else {
+            sqlBuilder = sqlBuilder.append(" WITH (UPDLOCK, ROWLOCK)");
         }
         return sqlBuilder;
     }
