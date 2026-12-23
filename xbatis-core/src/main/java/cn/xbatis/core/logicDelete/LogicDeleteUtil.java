@@ -27,6 +27,7 @@ import db.sql.api.impl.cmd.basic.TableField;
 import db.sql.api.impl.cmd.struct.On;
 import db.sql.api.impl.cmd.struct.Where;
 
+import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
@@ -86,7 +87,7 @@ public final class LogicDeleteUtil {
     public static Object getLogicAfterValue(TableFieldInfo logicDeleteFieldInfo, Map<String, Object> defaultValueContext) {
         Object value;
         LogicDelete logicDelete = logicDeleteFieldInfo.getLogicDeleteAnnotation();
-        Class type = logicDeleteFieldInfo.getFieldInfo().getTypeClass();
+        Type type = logicDeleteFieldInfo.getFieldInfo().getFieldType();
         value = XbatisGlobalConfig.getDefaultValue(logicDeleteFieldInfo.getFieldInfo().getClazz(), type, logicDelete.afterValue(), defaultValueContext);
         if (value == null) {
             throw new RuntimeException("Unable to obtain deleted value，please use XbatisConfig.setDefaultValue(\"" + logicDelete.afterValue() + "\") to resolve it");

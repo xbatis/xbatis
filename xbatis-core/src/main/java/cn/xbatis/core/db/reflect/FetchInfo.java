@@ -138,7 +138,7 @@ public class FetchInfo {
         if (fetch.nullFillValue().isEmpty() || fetch.nullFillValue().contains("{")) {
             nullFillValue = null;
         } else {
-            nullFillValue = TypeConvertUtil.convert(fetch.nullFillValue(), this.fieldInfo.getTypeClass());
+            nullFillValue = TypeConvertUtil.convert(fetch.nullFillValue(), this.fieldInfo.getFieldType());
         }
 
         try {
@@ -415,7 +415,7 @@ public class FetchInfo {
             } else if (this.nullFillValue != null) {
                 value = this.nullFillValue;
             } else {
-                value = XbatisGlobalConfig.getDefaultValue(this.getFieldInfo().getClazz(), this.getFieldInfo().getTypeClass(), this.fetch.nullFillValue(), defaultValueContext);
+                value = XbatisGlobalConfig.getDefaultValue(this.getFieldInfo().getClazz(), this.getFieldInfo().getFieldType(), this.fetch.nullFillValue(), defaultValueContext);
             }
         }
         if (object == null) {

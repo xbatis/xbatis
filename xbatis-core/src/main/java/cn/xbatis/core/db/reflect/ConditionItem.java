@@ -65,7 +65,7 @@ public class ConditionItem {
             if (annotation.defaultValue().isEmpty()) {
                 this.defaultValue = null;
             } else if (!annotation.defaultValue().contains("{")) {
-                this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), fieldInfo.getTypeClass());
+                this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), fieldInfo.getFieldType());
             } else {
                 this.defaultValue = null;
             }
@@ -110,14 +110,14 @@ public class ConditionItem {
         if (this.defaultValue != null) {
             return this.defaultValue;
         } else if (annotation != null && annotation.defaultValue().contains("{")) {
-            return XbatisGlobalConfig.getDefaultValue(target.getClass(), fieldInfo.getTypeClass(), annotation.defaultValue());
+            return XbatisGlobalConfig.getDefaultValue(target.getClass(), fieldInfo.getFieldType(), annotation.defaultValue());
         } else {
             return null;
         }
     }
 
     private Object cast(Object value) {
-        return TypeConvertUtil.convert(value, tableFieldInfo.getFieldInfo().getTypeClass());
+        return TypeConvertUtil.convert(value, tableFieldInfo.getFieldInfo().getFieldType());
     }
 
     public void appendCondition(ConditionChain conditionChain, Object target) {

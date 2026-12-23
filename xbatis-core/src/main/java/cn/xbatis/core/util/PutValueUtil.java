@@ -57,7 +57,7 @@ public final class PutValueUtil {
                     return putValueInfo.getDefaultValue();
                 }
             }
-            return TypeConvertUtil.convert(value, putValueInfo.getFieldInfo().getTypeClass());
+            return TypeConvertUtil.convert(value, putValueInfo.getFieldInfo().getFieldType());
         } catch (NoSuchMethodException e) {
             throw new RuntimeException(e);
         } catch (InvocationTargetException e) {

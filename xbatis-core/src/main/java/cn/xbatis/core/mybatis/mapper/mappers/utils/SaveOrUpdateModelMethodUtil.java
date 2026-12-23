@@ -114,7 +114,7 @@ public class SaveOrUpdateModelMethodUtil {
                 updateStrategy.on(query.$where());
             } else {
                 modelInfo.getIdFieldInfos().stream().forEach(item -> {
-                    Object id = TypeConvertUtil.convert(TableInfoUtil.getEntityFieldValue(item.getTableFieldInfo(), obj), item.getFieldInfo().getTypeClass());
+                    Object id = TypeConvertUtil.convert(TableInfoUtil.getEntityFieldValue(item.getTableFieldInfo(), obj), item.getFieldInfo().getFieldType());
                     ModelInfoUtil.setValue(item, model, id);
                 });
             }

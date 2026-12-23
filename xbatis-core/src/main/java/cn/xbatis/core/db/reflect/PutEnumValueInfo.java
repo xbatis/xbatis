@@ -40,7 +40,7 @@ public class PutEnumValueInfo {
         this.writeFieldInvoker = new SetFieldInvoker(fieldInfo.getField());
         this.annotation = annotation;
         if (!annotation.defaultValue().isEmpty()) {
-            this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), fieldInfo.getTypeClass());
+            this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), fieldInfo.getFieldType());
         } else {
             this.defaultValue = null;
         }

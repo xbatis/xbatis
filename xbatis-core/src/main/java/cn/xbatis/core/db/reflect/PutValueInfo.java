@@ -54,7 +54,7 @@ public class PutValueInfo {
         this.writeFieldInvoker = new SetFieldInvoker(field);
 
         if (!annotation.defaultValue().isEmpty()) {
-            this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), this.fieldInfo.getTypeClass());
+            this.defaultValue = TypeConvertUtil.convert(annotation.defaultValue(), this.fieldInfo.getFieldType());
         } else {
             this.defaultValue = null;
         }

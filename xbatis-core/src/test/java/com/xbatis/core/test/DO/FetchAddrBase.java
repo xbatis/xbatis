@@ -27,9 +27,9 @@ import java.util.List;
 @FieldNameConstants
 public class FetchAddrBase<T> {
 
-    @TableField(typeHandler = MultiValueTypeHandler.class)
+    @TableField(typeHandler = MultiValueTypeHandler.class, jdbcType = JdbcType.BINARY, defaultValue = "[2,4]")
     private T[] addrs2;
 
-    @TableField(typeHandler = FastjsonTypeHandler.class, jdbcType = JdbcType.BINARY)
+    @TableField(typeHandler = FastjsonTypeHandler.class, jdbcType = JdbcType.BINARY, defaultValue = "[1,2,3]")
     private List<T> addrs3;
 }

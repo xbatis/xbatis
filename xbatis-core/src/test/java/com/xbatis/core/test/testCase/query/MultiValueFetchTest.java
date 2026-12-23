@@ -35,6 +35,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MultiValueFetchTest extends BaseTest {
 
     @Test
+    public void save() {
+        if (TestDataSource.DB_TYPE != DbType.H2 && TestDataSource.DB_TYPE.getDbModel() != DbModel.MYSQL && TestDataSource.DB_TYPE != DbType.MYSQL) {
+            return;
+        }
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            FetchAddrMapper mapper = session.getMapper(FetchAddrMapper.class);
+
+            mapper.getById(1);
+
+            FetchAddr fetchAddr = new FetchAddr();
+            fetchAddr.setAddrs1("aa");
+
+            mapper.save(fetchAddr);
+
+            assertEquals(mapper.getById(fetchAddr.getId()).getAddrs2()[0], 2);
+            assertEquals(mapper.getById(fetchAddr.getId()).getAddrs2()[1], 4);
+            assertEquals(mapper.getById(fetchAddr.getId()).getAddrs3().toString(), "[1, 2, 3]");
+        }
+    }
+
+    @Test
     public void fetchMulti() {
         if (TestDataSource.DB_TYPE != DbType.H2 && TestDataSource.DB_TYPE.getDbModel() != DbModel.MYSQL && TestDataSource.DB_TYPE != DbType.MYSQL) {
             return;

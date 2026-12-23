@@ -20,6 +20,7 @@ import cn.xbatis.core.db.reflect.TableFieldInfo;
 import cn.xbatis.db.Model;
 import db.sql.api.impl.tookit.Objects;
 
+import java.lang.reflect.Type;
 import java.util.Map;
 
 /**
@@ -28,7 +29,7 @@ import java.util.Map;
 public class DefaultValueUtil {
 
     public static Object getAndSetDefaultValue(Object entity, TableFieldInfo tableFieldInfo, Map<String, Object> context) {
-        Object value = getDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getTypeClass(), context);
+        Object value = getDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
             TableInfoUtil.setValue(tableFieldInfo, entity, value);
@@ -37,7 +38,7 @@ public class DefaultValueUtil {
     }
 
     public static Object getAndSetUpdateDefaultValue(Object entity, TableFieldInfo tableFieldInfo, Map<String, Object> context) {
-        Object value = getUpdateDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getTypeClass(), context);
+        Object value = getUpdateDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
             TableInfoUtil.setValue(tableFieldInfo, entity, value);
@@ -46,7 +47,7 @@ public class DefaultValueUtil {
     }
 
     public static <M extends Model<T>, T> Object getAndSetDefaultValue(M model, ModelFieldInfo modelFieldInfo, Map<String, Object> context) {
-        Object value = getDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getTypeClass(), context);
+        Object value = getDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
             ModelInfoUtil.setValue(modelFieldInfo, model, value);
@@ -55,7 +56,7 @@ public class DefaultValueUtil {
     }
 
     public static <M extends Model<T>, T> Object getAndSetUpdateDefaultValue(M model, ModelFieldInfo modelFieldInfo, Map<String, Object> context) {
-        Object value = getUpdateDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getTypeClass(), context);
+        Object value = getUpdateDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
             ModelInfoUtil.setValue(modelFieldInfo, model, value);
@@ -63,14 +64,14 @@ public class DefaultValueUtil {
         return value;
     }
 
-    private static Object getDefaultValue(TableFieldInfo tableFieldInfo, Class<?> defaultValueType, Map<String, Object> context) {
+    private static Object getDefaultValue(TableFieldInfo tableFieldInfo, Type defaultValueType, Map<String, Object> context) {
         if (StringPool.EMPTY.equals(tableFieldInfo.getTableFieldAnnotation().defaultValue())) {
             return null;
         }
         return XbatisGlobalConfig.getDefaultValue(tableFieldInfo.getFieldInfo().getClazz(), defaultValueType, tableFieldInfo.getTableFieldAnnotation().defaultValue(), context);
     }
 
-    private static Object getUpdateDefaultValue(TableFieldInfo tableFieldInfo, Class<?> defaultValueType, Map<String, Object> context) {
+    private static Object getUpdateDefaultValue(TableFieldInfo tableFieldInfo, Type defaultValueType, Map<String, Object> context) {
         if (StringPool.EMPTY.equals(tableFieldInfo.getTableFieldAnnotation().updateDefaultValue())) {
             return null;
         }

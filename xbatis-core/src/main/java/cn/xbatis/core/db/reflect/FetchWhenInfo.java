@@ -40,7 +40,7 @@ public class FetchWhenInfo {
         this.logic = logic;
         this.column = column;
         String[] strs = value.split(",");
-        this.values = Arrays.stream(strs).map(s -> TypeConvertUtil.convert(s, property.getFieldInfo().getFinalClass())).collect(Collectors.toList());
+        this.values = Arrays.stream(strs).map(s -> TypeConvertUtil.convert(s, property.getFieldInfo().getFieldType())).collect(Collectors.toList());
         this.propertyTypeHandler = property.getTypeHandler();
     }
 

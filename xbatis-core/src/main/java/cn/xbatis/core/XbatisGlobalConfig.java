@@ -41,6 +41,7 @@ import db.sql.api.impl.paging.IPagingProcessor;
 import db.sql.api.impl.paging.PagingProcessorFactory;
 
 import java.lang.reflect.Array;
+import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -55,7 +56,7 @@ import java.util.function.BiFunction;
  */
 public final class XbatisGlobalConfig {
     private static final Object NULL = new Object();
-    private static final Map<String, BiFunction<Class<?>, Class<?>, ?>> DYNAMIC_VALUE_MANAGER = new ConcurrentHashMap();
+    private static final Map<String, BiFunction<Class<?>, Type, ?>> DYNAMIC_VALUE_MANAGER = new ConcurrentHashMap();
     private static final List<SQLListener> SQL_LISTENERS = new ArrayList<>();
     private static final List<MethodInterceptor> MAPPER_METHOD_INTERCEPTORS = new ArrayList<>();
 
@@ -89,7 +90,8 @@ public final class XbatisGlobalConfig {
      * 初始化时触发
      */
     public static void onInit() {
-        setDynamicValue("{BLANK}", (source, type) -> {
+        setDynamicValue("{BLANK}", (source, targetType) -> {
+            Class<?> type = (Class<?>) targetType;
             if (type == String.class) {
                 return StringPool.EMPTY;
             } else if (type.isArray()) {
@@ -104,7 +106,8 @@ public final class XbatisGlobalConfig {
             throw new RuntimeException("Inconsistent types：" + type);
         });
 
-        setDynamicValue("{EMPTY}", (source, type) -> {
+        setDynamicValue("{EMPTY}", (source, targetType) -> {
+            Class<?> type = (Class<?>) targetType;
             if (type == String.class) {
                 return StringPool.EMPTY;
             } else if (type.isArray()) {
@@ -382,7 +385,7 @@ public final class XbatisGlobalConfig {
      * @param key 动态值 需要符合 "{xxx}"的格式
      * @param f   返回该key 的动态值的函数
      */
-    public static void setDynamicValue(String key, BiFunction<Class<?>, Class<?>, Object> f) {
+    public static void setDynamicValue(String key, BiFunction<Class<?>, Type, Object> f) {
         if (!isDynamicValueKeyFormat(key)) {
             key = "{" + key + "}";
         }
@@ -403,7 +406,7 @@ public final class XbatisGlobalConfig {
      * @param f   返回该key的默认值的函数
      */
     @Deprecated
-    public static void setDefaultValue(String key, BiFunction<Class<?>, Class<?>, Object> f) {
+    public static void setDefaultValue(String key, BiFunction<Class<?>, Type, Object> f) {
         setDynamicValue(key, f);
     }
 
@@ -416,7 +419,7 @@ public final class XbatisGlobalConfig {
      * @param <T>   类型clazz的泛型
      * @return 返回指定类型clazz key的默认值
      */
-    public static <T> T getDefaultValue(Class<?> clazz, Class<T> type, String key) {
+    public static <T> T getDefaultValue(Class<?> clazz, Type type, String key) {
         if (!isDynamicValueKeyFormat(key)) {
             return TypeConvertUtil.convert(key, type);
         }
@@ -433,7 +436,7 @@ public final class XbatisGlobalConfig {
      * @param <T>     类型clazz的泛型
      * @return 返回指定类型clazz key的默认值
      */
-    public static <T> T getDefaultValue(Class<?> clazz, Class<T> type, String key, Map<String, Object> context) {
+    public static <T> T getDefaultValue(Class<?> clazz, Type type, String key, Map<String, Object> context) {
         if (!isDynamicValueKeyFormat(key)) {
             return TypeConvertUtil.convert(key, type);
         }
@@ -449,12 +452,12 @@ public final class XbatisGlobalConfig {
      * @param <T>   类型clazz的泛型
      * @return 返回指定类型clazz key的动态值
      */
-    public static <T> T getDynamicValue(Class<?> clazz, Class<T> type, String key) {
+    public static <T> T getDynamicValue(Class<?> clazz, Type type, String key) {
         if (!isDynamicValueKeyFormat(key)) {
             key = "{" + key + "}";
         }
 
-        BiFunction<Class<?>, Class<?>, T> f = (BiFunction<Class<?>, Class<?>, T>) DYNAMIC_VALUE_MANAGER.get(key);
+        BiFunction<Class<?>, Type, T> f = (BiFunction<Class<?>, Type, T>) DYNAMIC_VALUE_MANAGER.get(key);
         if (f == null) {
             throw new RuntimeException("default value key:  " + key + " not set");
         }
@@ -470,7 +473,7 @@ public final class XbatisGlobalConfig {
      * @param <T>   类型clazz的泛型
      * @return 返回指定类型clazz key的动态值
      */
-    public static <T> T getDynamicValue(Class<?> clazz, Class<T> type, String key, Map<String, Object> context) {
+    public static <T> T getDynamicValue(Class<?> clazz, Type type, String key, Map<String, Object> context) {
         if (context == null) {
             return getDynamicValue(clazz, type, key);
         }

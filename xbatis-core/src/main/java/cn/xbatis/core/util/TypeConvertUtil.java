@@ -16,6 +16,9 @@ package cn.xbatis.core.util;
 
 import cn.xbatis.core.mybatis.typeHandler.EnumSupport;
 
+import java.lang.reflect.Array;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Instant;
@@ -23,9 +26,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 默认值转换
@@ -54,16 +56,27 @@ public final class TypeConvertUtil {
      * 默认值转换
      *
      * @param value
-     * @param targetType
+     * @param type
      * @param <T>
      * @return 转换后的值
      */
-    public static <T> T convert(Object value, Class<T> targetType) {
+    public static <T> T convert(Object value, Type type) {
         if (value == null) {
             return null;
         }
-        if (value.getClass() == targetType) {
+        if (value.getClass() == type) {
             return (T) value;
+        }
+
+        Class targetType;
+        if (type instanceof Class) {
+            targetType = (Class) type;
+        } else {
+            ParameterizedType parameterizedType = (ParameterizedType) type;
+            targetType = (Class) parameterizedType.getRawType();
+            if (Collection.class.isAssignableFrom(targetType)) {
+                return (T) convertToCollection(value, (Class<?>) parameterizedType.getRawType(), (Class<?>) parameterizedType.getActualTypeArguments()[0]);
+            }
         }
 
         if (targetType.isAssignableFrom(value.getClass())) {
@@ -171,14 +184,125 @@ public final class TypeConvertUtil {
             } else {
                 throw new RuntimeException("Inconsistent types value : " + value + " can't convert to a " + targetType);
             }
+        } else if (targetType.isArray()) {
+            return (T) convertToArray(value, targetType);
         } else {
             throw new RuntimeException("Inconsistent types value : " + value + " can't convert to a " + targetType);
         }
-
         return (T) newValue;
+    }
+
+    private static Collection createCollection(Class type, List list) {
+
+        if (List.class.isAssignableFrom(type)) {
+            if (list == null) {
+                return new ArrayList();
+            }
+            return list;
+        } else {
+            if (list == null) {
+                return new HashSet();
+            }
+            return new HashSet(list);
+        }
+
+    }
+
+    public static Collection<?> convertToCollection(Object value, Class<?> targetType, Class<?> subType) {
+        if (!(value instanceof String) && !(value instanceof Collection)) {
+            throw new IllegalArgumentException("只支持字符串和集合");
+        }
+        if (value instanceof String) {
+            if ("[]".equals(value) || "'[]'".equals(value)) {
+                value = new String[0];
+            } else {
+                String v = (String) value;
+                if (v.startsWith("[")) {
+                    value = v.substring(1, v.length() - 1).split(",");
+                } else if (v.startsWith("'[")) {
+                    value = v.substring(2, v.length() - 2).split(",");
+                } else {
+                    value = v.split(",");
+                }
+            }
+
+            String[] vs = (String[]) value;
+            Collection collection;
+            if (List.class.isAssignableFrom(targetType)) {
+                collection = new ArrayList();
+            } else {
+                collection = new HashSet();
+            }
+            for (String i : vs) {
+                if (i.startsWith("\"") && i.endsWith("\"")) {
+                    i = i.substring(1, i.length() - 1);
+                }
+                collection.add(convert(i, subType));
+            }
+            return collection;
+        } else {
+            Collection old = (Collection) value;
+            if (old.isEmpty()) {
+                return old;
+            }
+
+            if (targetType.isAssignableFrom(old.getClass()) && subType.isAssignableFrom(old.stream().findFirst().get().getClass())) {
+                return old;
+            }
+            return createCollection(targetType, (List) old.stream().map(i -> {
+                return convert(i, subType);
+            }).collect(Collectors.toList()));
+        }
+    }
+
+    public static <T> T convertToArray(Object value, Class<T> targetType) {
+        if (!(targetType == String.class) && !(targetType.isArray()) && !(Collection.class.isAssignableFrom(targetType))) {
+            throw new IllegalArgumentException("只支持字符串和数组");
+        }
+        if (value instanceof String) {
+            if ("[]".equals(value) || "'[]'".equals(value)) {
+                value = new String[0];
+            } else {
+                String v = (String) value;
+                if (v.startsWith("[")) {
+                    value = v.substring(1, v.length() - 1).split(",");
+                } else if (v.startsWith("'[")) {
+                    value = v.substring(2, v.length() - 2).split(",");
+                } else {
+                    value = v.split(",");
+                }
+            }
+
+            Class<?> componentType = targetType.getComponentType();
+            String[] vs = (String[]) value;
+            Object array = Array.newInstance(componentType, vs.length);
+            for (int i = 0; i < vs.length; i++) {
+                String s = vs[i];
+                if (s != null && s.startsWith("\"") && s.endsWith("\"")) {
+                    s = s.substring(1, s.length() - 1);
+                }
+                Array.set(array, i, convert(s, componentType));
+            }
+            return (T) array;
+        } else {
+            Collection old = (Collection) value;
+            Class<?> componentType = targetType.getComponentType();
+            if (old.isEmpty()) {
+                return (T) Array.newInstance(componentType, 0);
+            }
+            Object array = Array.newInstance(componentType, old.size());
+            Iterator iterator = old.iterator();
+            int i = -1;
+            while (iterator.hasNext()) {
+                i++;
+                Array.set(array, i, convert(iterator.next(), componentType));
+            }
+            return (T) array;
+        }
     }
 
     public static void main(String[] args) {
         List list = TypeConvertUtil.convert(new ArrayList<>(), List.class);
+        System.out.println(list);
     }
 }
