@@ -200,7 +200,7 @@ public final class TypeConvertUtil {
             if (list == null) {
                 return new ArrayList();
             }
-            return list;
+            return new ArrayList(list);
         } else {
             if (list == null) {
                 return new HashSet();
