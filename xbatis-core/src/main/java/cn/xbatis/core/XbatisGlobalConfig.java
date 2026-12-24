@@ -41,6 +41,7 @@ import db.sql.api.impl.paging.IPagingProcessor;
 import db.sql.api.impl.paging.PagingProcessorFactory;
 
 import java.lang.reflect.Array;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -91,7 +92,13 @@ public final class XbatisGlobalConfig {
      */
     public static void onInit() {
         setDynamicValue("{BLANK}", (source, targetType) -> {
-            Class<?> type = (Class<?>) targetType;
+            Class<?> type;
+            if (targetType instanceof ParameterizedType) {
+                type = (Class<?>) ((ParameterizedType) targetType).getRawType();
+            } else {
+                type = (Class<?>) targetType;
+            }
+
             if (type == String.class) {
                 return StringPool.EMPTY;
             } else if (type.isArray()) {

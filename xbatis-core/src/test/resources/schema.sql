@@ -321,7 +321,8 @@ CREATE TABLE IF NOT EXISTS fetch_addr
     id     INTEGER PRIMARY KEY auto_increment,
     addrs1 varchar(100),
     addrs2 varchar(100),
-    addrs3 varchar(100)
+    addrs3 varchar(100),
+    map varchar(100)
 );
 
 insert into fetch_addr(addrs1, addrs2, addrs3)

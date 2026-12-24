@@ -76,6 +76,8 @@ public final class TypeConvertUtil {
             targetType = (Class) parameterizedType.getRawType();
             if (Collection.class.isAssignableFrom(targetType)) {
                 return (T) convertToCollection(value, (Class<?>) parameterizedType.getRawType(), (Class<?>) parameterizedType.getActualTypeArguments()[0]);
+            } else if (Map.class.isAssignableFrom(targetType)) {
+                return (T) convertToMap(value, (Class<?>) parameterizedType.getRawType(), (Class<?>) parameterizedType.getActualTypeArguments()[0], (Class<?>) parameterizedType.getActualTypeArguments()[1]);
             }
         }
 
@@ -228,16 +230,19 @@ public final class TypeConvertUtil {
 
             String[] vs = (String[]) value;
             Collection collection;
-            if (List.class.isAssignableFrom(targetType)) {
+            if (LinkedList.class.isAssignableFrom(targetType)) {
+                collection = new LinkedList();
+            } else if (List.class.isAssignableFrom(targetType)) {
                 collection = new ArrayList();
+            } else if (TreeSet.class.isAssignableFrom(targetType)) {
+                collection = new TreeSet();
+            } else if (LinkedHashSet.class.isAssignableFrom(targetType)) {
+                collection = new LinkedHashSet();
             } else {
                 collection = new HashSet();
             }
             for (String i : vs) {
-                if (i.startsWith("\"") && i.endsWith("\"")) {
-                    i = i.substring(1, i.length() - 1);
-                }
-                collection.add(convert(i, subType));
+                collection.add(convert(removeQuotes(i), subType));
             }
             return collection;
         } else {
@@ -249,10 +254,74 @@ public final class TypeConvertUtil {
             if (targetType.isAssignableFrom(old.getClass()) && subType.isAssignableFrom(old.stream().findFirst().get().getClass())) {
                 return old;
             }
+
             return createCollection(targetType, (List) old.stream().map(i -> {
                 return convert(i, subType);
             }).collect(Collectors.toList()));
         }
+    }
+
+    public static Map<?, ?> convertToMap(Object value, Class<?> targetType, Class<?> keyType, Class<?> valueType) {
+        if (!(value instanceof String) && !(value instanceof Map)) {
+            throw new IllegalArgumentException("只支持字符串和Map");
+        }
+        if (value instanceof String) {
+            if ("{}".equals(value) || "'{}'".equals(value)) {
+                value = new String[0];
+            } else {
+                String v = (String) value;
+                if (v.startsWith("{")) {
+                    value = v.substring(1, v.length() - 1).split(",");
+                } else if (v.startsWith("'{")) {
+                    value = v.substring(2, v.length() - 2).split(",");
+                } else {
+                    value = v.split(",");
+                }
+            }
+
+            String[] vs = (String[]) value;
+            Map map;
+            if (LinkedHashMap.class.isAssignableFrom(targetType)) {
+                map = new LinkedHashMap();
+            } else if (TreeMap.class.isAssignableFrom(targetType)) {
+                map = new TreeMap();
+            } else {
+                map = new HashMap();
+            }
+
+            for (int i = 0; i < vs.length; i++) {
+                String s = vs[i];
+                String[] ss = s.split(":");
+                map.put(convert(removeQuotes(ss[0]), keyType), convert(removeQuotes(ss[1]), valueType));
+            }
+            return map;
+        } else {
+            Map<Object, Object> old = (Map) value;
+            if (old.isEmpty()) {
+                return old;
+            }
+
+            if (targetType.isAssignableFrom(old.getClass()) && keyType.isAssignableFrom(old.keySet().stream().findFirst().get().getClass()) && valueType.isAssignableFrom(old.values().stream().findFirst().get().getClass())) {
+                return old;
+            }
+            return old.entrySet().stream()
+                    .collect(Collectors.toMap(
+                            e -> convert(e, keyType),
+                            e -> convert(e, valueType)
+                    ));
+        }
+    }
+
+    private static String removeQuotes(String s) {
+        if (s == null) {
+            return null;
+        }
+        if (s.startsWith("'") && s.endsWith("'")) {
+            return s.substring(1, s.length() - 1);
+        } else if (s.startsWith("\"") && s.endsWith("\"")) {
+            return s.substring(1, s.length() - 1);
+        }
+        return s;
     }
 
     public static <T> T convertToArray(Object value, Class<T> targetType) {
@@ -277,11 +346,7 @@ public final class TypeConvertUtil {
             String[] vs = (String[]) value;
             Object array = Array.newInstance(componentType, vs.length);
             for (int i = 0; i < vs.length; i++) {
-                String s = vs[i];
-                if (s != null && s.startsWith("\"") && s.endsWith("\"")) {
-                    s = s.substring(1, s.length() - 1);
-                }
-                Array.set(array, i, convert(s, componentType));
+                Array.set(array, i, convert(removeQuotes(vs[i]), componentType));
             }
             return (T) array;
         } else {

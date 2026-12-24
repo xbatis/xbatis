@@ -22,6 +22,7 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.ibatis.type.JdbcType;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @FieldNameConstants
@@ -32,4 +33,7 @@ public class FetchAddrBase<T> {
 
     @TableField(typeHandler = FastjsonTypeHandler.class, jdbcType = JdbcType.BINARY, defaultValue = "[1,2,3]")
     private List<T> addrs3;
+
+    @TableField(value = "map", typeHandler = FastjsonTypeHandler.class, jdbcType = JdbcType.BINARY, defaultValue = "'{\"a\":1,\"b\":2,\"c\":3}'")
+    private Map<String, Integer> map;
 }

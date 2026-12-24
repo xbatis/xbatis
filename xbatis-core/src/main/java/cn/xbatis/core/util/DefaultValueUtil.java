@@ -20,7 +20,9 @@ import cn.xbatis.core.db.reflect.TableFieldInfo;
 import cn.xbatis.db.Model;
 import db.sql.api.impl.tookit.Objects;
 
+import java.io.*;
 import java.lang.reflect.Type;
+import java.util.Collection;
 import java.util.Map;
 
 /**
@@ -32,6 +34,7 @@ public class DefaultValueUtil {
         Object value = getDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
+            value = createNewDefaultValue(value);
             TableInfoUtil.setValue(tableFieldInfo, entity, value);
         }
         return value;
@@ -41,6 +44,7 @@ public class DefaultValueUtil {
         Object value = getUpdateDefaultValue(tableFieldInfo, tableFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
+            value = createNewDefaultValue(value);
             TableInfoUtil.setValue(tableFieldInfo, entity, value);
         }
         return value;
@@ -50,6 +54,7 @@ public class DefaultValueUtil {
         Object value = getDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
+            value = createNewDefaultValue(value);
             ModelInfoUtil.setValue(modelFieldInfo, model, value);
         }
         return value;
@@ -59,9 +64,75 @@ public class DefaultValueUtil {
         Object value = getUpdateDefaultValue(modelFieldInfo.getTableFieldInfo(), modelFieldInfo.getFieldInfo().getFieldType(), context);
         if (Objects.nonNull(value)) {
             //默认值回写
+            value = createNewDefaultValue(value);
             ModelInfoUtil.setValue(modelFieldInfo, model, value);
         }
         return value;
+    }
+
+    /**
+     * 创建新的默认值；注意 基本类型不做处理
+     *
+     * @param defaultValue
+     * @return 新的默认值
+     */
+    private static Object createNewDefaultValue(Object defaultValue) {
+        if (defaultValue == null) {
+            return null;
+        }
+        if (defaultValue instanceof Object[]) {
+            return ((Object[]) defaultValue).clone();
+        }
+        Package pg = defaultValue.getClass().getPackage();
+        if (pg != null) {
+            String pgName = pg.getName();
+            if (pgName.startsWith("java.lang")) {
+                //基本类型 不用管
+                return defaultValue;
+            } else if (pgName.startsWith("java.util")) {
+                try {
+                    if (defaultValue instanceof Collection) {
+                        return defaultValue.getClass().getDeclaredConstructor(Collection.class).newInstance(defaultValue);
+                    }
+                    if (defaultValue instanceof Map) {
+                        return defaultValue.getClass().getDeclaredConstructor(Map.class).newInstance(defaultValue);
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        if (!(defaultValue instanceof Serializable)) {
+            throw new IllegalArgumentException("默认值必须实现Serializable");
+        }
+        ObjectOutputStream oos = null;
+        ObjectInputStream ois = null;
+        try {
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            oos = new ObjectOutputStream(bos);
+            oos.writeObject(defaultValue);
+
+            ByteArrayInputStream bis = new ByteArrayInputStream(bos.toByteArray());
+            ois = new ObjectInputStream(bis);
+            return ois.readObject();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            if (oos != null) {
+                try {
+                    oos.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+            if (ois != null) {
+                try {
+                    ois.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
     }
 
     private static Object getDefaultValue(TableFieldInfo tableFieldInfo, Type defaultValueType, Map<String, Object> context) {
