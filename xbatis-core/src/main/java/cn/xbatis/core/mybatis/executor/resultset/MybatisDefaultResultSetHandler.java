@@ -84,6 +84,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private Map<Class, List<CreatedEventInfo>> createdEventInfos;
     private int fetchMatchColumn = -1;
     private IDbType dbType;
+    private MappedStatement fetchMappedStatement;
 
     public MybatisDefaultResultSetHandler(Executor executor, MappedStatement mappedStatement, ParameterHandler parameterHandler, ResultHandler<?> resultHandler, BoundSql boundSql, RowBounds rowBounds) {
         super(executor, mappedStatement, parameterHandler, resultHandler, boundSql, rowBounds);
@@ -103,6 +104,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                     this.createdEventInfos = resultInfo.getCreatedEventInfos();
 
                     if (Objects.nonNull(resultInfo.getFetchInfoMap()) && !resultInfo.getFetchInfoMap().isEmpty()) {
+                        this.fetchMappedStatement = this.mappedStatement.getConfiguration().getMappedStatement(QUERY_LIST_MAPPED_STATEMENT_ID);
                         this.waitFetchOnValusMap = new HashMap<>();
                         this.waitFetchPutMap = new HashMap<>();
                         this.waitFetchPutValueMap = new HashMap<>();
@@ -954,7 +956,9 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
 
     protected <T> List<T> queryFetch(Query query) {
         try {
-            return executor.query(this.mappedStatement.getConfiguration().getMappedStatement(QUERY_LIST_MAPPED_STATEMENT_ID), new SQLCmdQueryContext(query), new RowBounds(0, Integer.MAX_VALUE), null);
+            SQLCmdQueryContext context = new SQLCmdQueryContext(query);
+            context.setDbType(dbType);
+            return executor.query(fetchMappedStatement, context, new RowBounds(0, Integer.MAX_VALUE), null);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
