@@ -30,8 +30,8 @@ public class OrderBy implements IOrderBy<OrderBy, Cmd> {
 
     @Override
     public OrderBy orderBy(IOrderByDirection orderByDirection, Cmd column) {
-        if (column instanceof OrderByValue){
-            return this.orderBy(((OrderByValue)column));
+        if (column instanceof OrderByValue) {
+            return this.orderBy(((OrderByValue) column));
         }
         return this.orderBy(new OrderByValue(orderByDirection, column));
     }

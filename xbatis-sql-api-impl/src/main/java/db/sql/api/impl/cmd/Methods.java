@@ -86,10 +86,10 @@ public final class Methods {
     /**
      * row 的 values
      *
-     * @param list    对象集合
+     * @param list       对象集合
      * @param ignoreNull 是否忽略null
-     * @param getters 对象列值的读取 getter
-     * @param <T>     对象类型
+     * @param getters    对象列值的读取 getter
+     * @param <T>        对象类型
      * @return RowValues
      */
     @SafeVarargs

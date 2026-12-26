@@ -45,8 +45,8 @@ public class XbatisMapperRegistry extends MapperRegistry {
 
     protected final Map<Class<?>, MapperProxyFactory<?>> knownMappers;
     private final MybatisConfiguration config;
-    private ThreadPoolExecutor loadExecutor;
     private final long initTime = System.currentTimeMillis();
+    private ThreadPoolExecutor loadExecutor;
 
     public XbatisMapperRegistry(MybatisConfiguration config) {
         super(config);

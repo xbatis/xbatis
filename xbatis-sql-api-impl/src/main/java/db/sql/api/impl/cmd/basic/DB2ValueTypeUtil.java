@@ -6,8 +6,8 @@ import java.util.Date;
 
 public final class DB2ValueTypeUtil {
 
-    public static String getValueType(Object value){
-        if (value == null){
+    public static String getValueType(Object value) {
+        if (value == null) {
             return null;
         }
         String castType;
