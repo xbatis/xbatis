@@ -15,7 +15,6 @@
 package cn.xbatis.core.mybatis.mapper.context;
 
 import cn.xbatis.core.dbType.IDbTypeContext;
-import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import cn.xbatis.core.sql.executor.BaseQuery;
 import db.sql.api.IDbType;
 import db.sql.api.impl.cmd.executor.Executor;
@@ -93,22 +92,6 @@ public class XbatisContextUtil {
                 Object dbType = parameterMap.get("dbType");
                 if (dbType != null && dbType instanceof IDbType) {
                     return (IDbType) dbType;
-                }
-            }
-        }
-        return null;
-    }
-
-    public static BasicMapper getBasicMapper(Object parameterObject) {
-        if (parameterObject instanceof BaseSQLCmdContext) {
-            return ((BaseSQLCmdContext) parameterObject).$getBasicMapper();
-        }
-        if (parameterObject instanceof Map) {
-            Map parameterMap = (Map) parameterObject;
-            if (parameterMap.containsKey("basicMapper")) {
-                Object basicMapper = parameterMap.get("basicMapper");
-                if (basicMapper != null && basicMapper instanceof BasicMapper) {
-                    return (BasicMapper) basicMapper;
                 }
             }
         }

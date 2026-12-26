@@ -17,7 +17,6 @@ package cn.xbatis.core.mybatis.mapper.context;
 
 import cn.xbatis.core.dbType.IDbTypeContext;
 import cn.xbatis.core.dbType.IDbTypeSetContext;
-import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import db.sql.api.IDbType;
 import db.sql.api.impl.cmd.executor.Executor;
 
@@ -32,8 +31,4 @@ public interface SQLCmdContext<E extends Executor> extends PreparedParameterCont
     String sql(IDbType dbType);
 
     List<Object> getParameters();
-
-    BasicMapper $getBasicMapper();
-
-    void $setBasicMapper(BasicMapper basicMapper);
 }

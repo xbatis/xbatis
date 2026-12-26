@@ -70,14 +70,4 @@ public abstract class BaseSQLCmdContext<E extends Executor> implements SQLCmdCon
     public void setDbType(IDbType dbType) {
         this.dbType = dbType;
     }
-
-    @Override
-    public BasicMapper $getBasicMapper() {
-        return this.basicMapper;
-    }
-
-    @Override
-    public void $setBasicMapper(BasicMapper basicMapper) {
-        this.basicMapper = basicMapper;
-    }
 }

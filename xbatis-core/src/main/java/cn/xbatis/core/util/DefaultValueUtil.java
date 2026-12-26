@@ -86,7 +86,7 @@ public class DefaultValueUtil {
         Package pg = defaultValue.getClass().getPackage();
         if (pg != null) {
             String pgName = pg.getName();
-            if (pgName.startsWith("java.lang")) {
+            if (pgName.startsWith("java.lang") || pgName.startsWith("java.time")) {
                 //基本类型 不用管
                 return defaultValue;
             } else if (pgName.startsWith("java.util")) {

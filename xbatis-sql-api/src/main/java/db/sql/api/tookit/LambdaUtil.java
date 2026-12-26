@@ -123,13 +123,7 @@ public final class LambdaUtil {
     }
 
     public static <T, R> SerializedLambda getSerializedLambda(GetterFun<T, R> getter) {
-        try {
-            Method method = getter.getClass().getDeclaredMethod("writeReplace");
-            method.setAccessible(Boolean.TRUE);
-            return (SerializedLambda) method.invoke(getter);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Unable to resolve lambda: " + getter, e);
-        }
+        return SerializedLambda.extract(getter);
     }
 
     private static <T> Class<T> getClass(SerializedLambda lambda, GetterFun<?, ?> getterFun) {

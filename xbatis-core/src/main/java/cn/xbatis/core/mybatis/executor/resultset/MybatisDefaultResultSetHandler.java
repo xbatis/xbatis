@@ -18,7 +18,6 @@ import cn.xbatis.core.XbatisGlobalConfig;
 import cn.xbatis.core.cache.FetchCache;
 import cn.xbatis.core.db.reflect.*;
 import cn.xbatis.core.logicDelete.LogicDeleteUtil;
-import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import cn.xbatis.core.mybatis.mapper.context.SQLCmdCountFromQueryContext;
 import cn.xbatis.core.mybatis.mapper.context.SQLCmdQueryContext;
 import cn.xbatis.core.mybatis.mapper.context.XbatisContextUtil;
@@ -60,15 +59,14 @@ import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private final static String FETCH_MATCH_COLUMN = "M$V";
+    private static final String QUERY_LIST_MAPPED_STATEMENT_ID = "cn.xbatis.core.mybatis.mapper.BasicMapper.$list";
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
-
-
     private final Map<FetchInfo, Map<Object, List<Object>>> singleFetchCache = new HashMap<>();
     // 新增一个实例字段，按 fetchInfo 的 fetchKey 缓存该 fetch 对应的固定 where sql 片段
     private final Map<String, String> fetchWhereSqlCache = new HashMap<>();
     private final Map<String, Object> defaultValueContext = new HashMap<>();
-    private BasicMapper basicMapper;
+    private final Executor executor;
     private Map<Class, List<FetchInfo>> filteredFetchInfosMap;
     //Fetch 信息
     private Map<Class, Map<String, List<FetchInfo>>> waitFetchGroupInfoMap;
@@ -89,7 +87,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
 
     public MybatisDefaultResultSetHandler(Executor executor, MappedStatement mappedStatement, ParameterHandler parameterHandler, ResultHandler<?> resultHandler, BoundSql boundSql, RowBounds rowBounds) {
         super(executor, mappedStatement, parameterHandler, resultHandler, boundSql, rowBounds);
-
+        this.executor = executor;
         if (mappedStatement.getResultMaps().size() == 1) {
             Class<?> returnType = mappedStatement.getResultMaps().get(0).getType();
             Object parameterObject = boundSql.getParameterObject();
@@ -109,7 +107,6 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                         this.waitFetchPutMap = new HashMap<>();
                         this.waitFetchPutValueMap = new HashMap<>();
 
-                        this.basicMapper = XbatisContextUtil.getBasicMapper(parameterObject);
                         this.waitFetchGroupInfoMap = new HashMap<>();
                         if (this.fetchEnables == null || this.fetchEnables.isEmpty()) {
                             for (Map.Entry<Class, List<FetchInfo>> entry : resultInfo.getFetchInfoMap().entrySet()) {
@@ -947,11 +944,19 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
 
         switch (fetchInfo.getFetch().logicDeleteStrategy()) {
             case DEFAULT:
-                return (List) basicMapper.list(query);
+                return queryFetch(query);
             default:
                 return LogicDeleteUtil.execute(fetchInfo.getFetch().logicDeleteStrategy() == FetchLogicDeleteStrategy.INCLUDE, () -> {
-                    return (List) basicMapper.list(query);
+                    return this.queryFetch(query);
                 });
+        }
+    }
+
+    protected <T> List<T> queryFetch(Query query) {
+        try {
+            return executor.query(this.mappedStatement.getConfiguration().getMappedStatement(QUERY_LIST_MAPPED_STATEMENT_ID), new SQLCmdQueryContext(query), new RowBounds(0, Integer.MAX_VALUE), null);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 

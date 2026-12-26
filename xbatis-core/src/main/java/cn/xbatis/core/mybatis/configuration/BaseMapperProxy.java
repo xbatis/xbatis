@@ -20,7 +20,6 @@ import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import cn.xbatis.core.mybatis.mapper.MybatisMapper;
 import cn.xbatis.core.mybatis.mapper.ShareVariableName;
 import cn.xbatis.core.mybatis.mapper.context.MapKeySQLCmdQueryContext;
-import cn.xbatis.core.mybatis.mapper.context.SQLCmdContext;
 import cn.xbatis.core.mybatis.mapper.intercept.MethodInterceptor;
 import cn.xbatis.core.mybatis.mapper.intercept.MethodInvocation;
 import cn.xbatis.core.mybatis.mapper.mappers.BaseMapper;
@@ -94,7 +93,7 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
         } else if (proxy instanceof MybatisMapper) {
             return ((MybatisMapper) proxy).getBasicMapper();
         }
-        return null;
+        return sqlSession.getMapper(BasicMapper.class);
     }
 
     @Override
@@ -102,13 +101,6 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
         boolean isSetSQLCmdContext = false;
         boolean isSetMethodIntercepted = false;
         try {
-            if (args != null && args.length > 0 && args[0] instanceof SQLCmdContext) {
-                SQLCmdContext sqlCmdContext = (SQLCmdContext) args[0];
-                if (sqlCmdContext.$getBasicMapper() == null) {
-                    isSetSQLCmdContext = true;
-                    sqlCmdContext.$setBasicMapper(getBasicMapperFromProxy(proxy));
-                }
-            }
             //没有拦截器
             if (interceptors == null || interceptors.isEmpty()) {
                 return this.doInvoke(proxy, method, args);
@@ -142,10 +134,6 @@ public class BaseMapperProxy<T> extends MapperProxy<T> {
         } finally {
             if (isSetMethodIntercepted) {
                 shareVariables.remove(ShareVariableName.MAPPER_METHOD_INTERCEPTED);
-            }
-            if (isSetSQLCmdContext) {
-                SQLCmdContext sqlCmdContext = (SQLCmdContext) args[0];
-                sqlCmdContext.$setBasicMapper(null);
             }
         }
 

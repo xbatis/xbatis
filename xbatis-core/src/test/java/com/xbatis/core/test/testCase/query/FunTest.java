@@ -484,7 +484,7 @@ public class FunTest extends BaseTest {
                     .eq(SysUser::getId, 1)
                     .returnType(Integer.class)
                     .get();
-            if (TestDataSource.DB_TYPE == DbType.H2 || TestDataSource.DB_TYPE == DbType.SQLITE) {
+            if (TestDataSource.DB_TYPE == DbType.SQLITE) {
                 assertEquals(date, 3);
             } else {
                 assertEquals(date, 4);
