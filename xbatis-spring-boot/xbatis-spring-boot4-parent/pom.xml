@@ -8,8 +8,11 @@
         <artifactId>xbatis-spring-boot</artifactId>
         <version>1.10.16</version>
     </parent>
-
     <packaging>pom</packaging>
+    <modules>
+        <module>xbatis-spring-boot4-starter</module>
+    </modules>
+
     <artifactId>xbatis-spring-boot4-parent</artifactId>
 
     <properties>
@@ -131,12 +134,6 @@
         <dependency>
             <groupId>org.mybatis.scripting</groupId>
             <artifactId>mybatis-thymeleaf</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <dependency>
-            <groupId>cn.xbatis</groupId>
-            <artifactId>xbatis-ddl-auto</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>

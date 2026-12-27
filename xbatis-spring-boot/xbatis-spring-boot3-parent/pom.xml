@@ -8,9 +8,13 @@
         <artifactId>xbatis-spring-boot</artifactId>
         <version>1.10.16</version>
     </parent>
-
     <packaging>pom</packaging>
+    <modules>
+        <module>xbatis-spring-boot3-starter</module>
+    </modules>
+
     <artifactId>xbatis-spring-boot3-parent</artifactId>
+
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -126,11 +130,6 @@
             <optional>true</optional>
         </dependency>
 
-        <dependency>
-            <groupId>cn.xbatis</groupId>
-            <artifactId>xbatis-ddl-auto</artifactId>
-            <optional>true</optional>
-        </dependency>
     </dependencies>
 
     <build>

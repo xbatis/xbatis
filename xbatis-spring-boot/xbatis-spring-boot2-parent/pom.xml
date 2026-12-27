@@ -8,6 +8,7 @@
         <artifactId>xbatis-spring-boot</artifactId>
         <version>1.10.16</version>
     </parent>
+
     <packaging>pom</packaging>
     <name>xbatis-spring-boot2-parent</name>
     <artifactId>xbatis-spring-boot2-parent</artifactId>
@@ -15,12 +16,37 @@
         xbatis的spring2启动器的parent
     </description>
 
+    <modules>
+        <module>xbatis-spring-boot2-starter</module>
+    </modules>
+
+    <properties>
+        <mybatis-freemarker.version>1.2.4</mybatis-freemarker.version>
+        <mybatis-thymeleaf.version>1.0.4</mybatis-thymeleaf.version>
+        <mybatis-velocity.version>2.1.2</mybatis-velocity.version>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>cn.xbatis</groupId>
                 <artifactId>xbatis-spring-boot2-starter</artifactId>
                 <version>${xbatis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mybatis.scripting</groupId>
+                <artifactId>mybatis-freemarker</artifactId>
+                <version>${mybatis-freemarker.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mybatis.scripting</groupId>
+                <artifactId>mybatis-thymeleaf</artifactId>
+                <version>${mybatis-thymeleaf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mybatis.scripting</groupId>
+                <artifactId>mybatis-velocity</artifactId>
+                <version>${mybatis-velocity.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -74,12 +100,6 @@
         <dependency>
             <groupId>org.mybatis.scripting</groupId>
             <artifactId>mybatis-thymeleaf</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <dependency>
-            <groupId>cn.xbatis</groupId>
-            <artifactId>xbatis-ddl-auto</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>

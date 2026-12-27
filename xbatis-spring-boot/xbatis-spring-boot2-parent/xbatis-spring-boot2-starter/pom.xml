@@ -7,7 +7,6 @@
         <groupId>cn.xbatis</groupId>
         <artifactId>xbatis-spring-boot2-parent</artifactId>
         <version>1.10.16</version>
-        <relativePath>../../pom.xml</relativePath>
     </parent>
 
     <artifactId>xbatis-spring-boot2-starter</artifactId>
@@ -23,6 +22,12 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.xbatis</groupId>
+            <artifactId>xbatis-ddl-auto</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>

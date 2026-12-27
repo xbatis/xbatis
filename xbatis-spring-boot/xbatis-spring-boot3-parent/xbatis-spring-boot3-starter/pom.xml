@@ -7,7 +7,6 @@
         <groupId>cn.xbatis</groupId>
         <artifactId>xbatis-spring-boot3-parent</artifactId>
         <version>1.10.16</version>
-        <relativePath>../../pom.xml</relativePath>
     </parent>
 
     <artifactId>xbatis-spring-boot3-starter</artifactId>
@@ -17,6 +16,12 @@
             <groupId>cn.xbatis</groupId>
             <artifactId>xbatis-spring-boot-common</artifactId>
             <version>${xbatis.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.xbatis</groupId>
+            <artifactId>xbatis-ddl-auto</artifactId>
+            <optional>true</optional>
         </dependency>
 
         <dependency>

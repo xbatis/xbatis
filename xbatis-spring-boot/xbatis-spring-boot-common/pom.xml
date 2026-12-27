@@ -20,6 +20,12 @@
         </dependency>
 
         <dependency>
+            <groupId>cn.xbatis</groupId>
+            <artifactId>xbatis-ddl-auto</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
         </dependency>
@@ -28,5 +34,6 @@
             <groupId>org.mybatis</groupId>
             <artifactId>mybatis-spring</artifactId>
         </dependency>
+
     </dependencies>
 </project>
