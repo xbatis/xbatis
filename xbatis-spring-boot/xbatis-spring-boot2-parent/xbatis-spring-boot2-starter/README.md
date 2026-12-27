@@ -5,7 +5,7 @@ xbatis springboot启动器，基于mybatis-spring-boot-starter改动，改动很
 
 # 快速开始
 
-## 1. 基于spring-boot开发 (已引入spring、springboot 基本依赖，创建SpringApplication.run即可启动)
+## 1. 基于spring-boot2开发 (已引入spring、springboot 基本依赖，创建SpringApplication.run即可启动)
 
 ### 1.1 springboot2 maven 集成
 

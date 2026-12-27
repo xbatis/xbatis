@@ -20,6 +20,7 @@
             <dependency>
                 <groupId>cn.xbatis</groupId>
                 <artifactId>xbatis-spring-boot2-starter</artifactId>
+                <version>${xbatis.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

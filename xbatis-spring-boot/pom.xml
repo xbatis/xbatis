@@ -13,6 +13,11 @@
     <modules>
         <module>xbatis-spring-boot2-parent</module>
         <module>xbatis-spring-boot2-parent/xbatis-spring-boot2-starter</module>
+        <module>xbatis-spring-boot3-parent</module>
+        <module>xbatis-spring-boot4-parent</module>
+        <module>xbatis-spring-boot3-parent/xbatis-spring-boot3-starter</module>
+        <module>xbatis-spring-boot4-parent/xbatis-spring-boot4-starter</module>
+        <module>xbatis-spring-boot-common</module>
     </modules>
     <artifactId>xbatis-spring-boot</artifactId>
 </project>
