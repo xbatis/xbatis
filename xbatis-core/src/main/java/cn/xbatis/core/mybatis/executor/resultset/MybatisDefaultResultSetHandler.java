@@ -18,6 +18,7 @@ import cn.xbatis.core.XbatisGlobalConfig;
 import cn.xbatis.core.cache.FetchCache;
 import cn.xbatis.core.db.reflect.*;
 import cn.xbatis.core.logicDelete.LogicDeleteUtil;
+import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import cn.xbatis.core.mybatis.mapper.context.SQLCmdCountFromQueryContext;
 import cn.xbatis.core.mybatis.mapper.context.SQLCmdQueryContext;
 import cn.xbatis.core.mybatis.mapper.context.XbatisContextUtil;
@@ -59,7 +60,7 @@ import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private final static String FETCH_MATCH_COLUMN = "M$V";
-    private static final String QUERY_LIST_MAPPED_STATEMENT_ID = "cn.xbatis.core.mybatis.mapper.BasicMapper.$list";
+    private static final String QUERY_LIST_MAPPED_STATEMENT_ID = BasicMapper.class.getName()+".$list";
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
     private final Map<FetchInfo, Map<Object, List<Object>>> singleFetchCache = new HashMap<>();
