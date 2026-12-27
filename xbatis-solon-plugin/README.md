@@ -38,7 +38,7 @@
 <dependency>
     <groupId>cn.xbatis</groupId>
     <artifactId>xbatis-solon-plugin</artifactId>
-    <version>1.10.16</version>
+    <version>1.10.17</version>
 </dependency>
 
 <dependency>

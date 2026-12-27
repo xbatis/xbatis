@@ -6,16 +6,16 @@
     <parent>
         <groupId>cn.xbatis</groupId>
         <artifactId>xbatis-parent</artifactId>
-        <version>1.10.16</version>
+        <version>1.10.17</version>
         <relativePath>../xbatis-parent/pom.xml</relativePath>
     </parent>
     <packaging>pom</packaging>
 
     <modules>
+        <module>xbatis-spring-boot-common</module>
         <module>xbatis-spring-boot2-parent</module>
         <module>xbatis-spring-boot3-parent</module>
         <module>xbatis-spring-boot4-parent</module>
-        <module>xbatis-spring-boot-common</module>
     </modules>
 
     <artifactId>xbatis-spring-boot</artifactId>

@@ -15,7 +15,7 @@ xbatis springboot4启动器，基于mybatis-spring-boot-starter改动，改动�
         <dependency>
             <groupId>cn.xbatis</groupId>
             <artifactId>xbatis-spring-boot2-parent</artifactId>
-            <version>1.10.16</version>
+            <version>1.10.17</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -38,7 +38,7 @@ xbatis springboot4启动器，基于mybatis-spring-boot-starter改动，改动�
         <dependency>
             <groupId>cn.xbatis</groupId>
             <artifactId>xbatis-spring-boot3-parent</artifactId>
-            <version>1.10.16</version>
+            <version>1.10.17</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -61,7 +61,7 @@ xbatis springboot4启动器，基于mybatis-spring-boot-starter改动，改动�
         <dependency>
             <groupId>cn.xbatis</groupId>
             <artifactId>xbatis-spring-boot4-parent</artifactId>
-            <version>1.10.16</version>
+            <version>1.10.17</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
