@@ -1,0 +1,2 @@
+org.springframework.aot.generate.ValueCodeGenerator$Delegate=\
+cn.xbatis.aot.generate.delegate.XbatisValueCodeGeneratorDelegate

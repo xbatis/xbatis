@@ -16,19 +16,17 @@ package org.mybatis.spring.boot.autoconfigure;
 
 import cn.xbatis.ddl.auto.Mode;
 
-import java.util.List;
-
 public class XbatisDDLAutoItem {
 
     private final String dbType;
 
     private final Mode mode;
 
-    private final List<Class<?>> entities;
+    private final Class<?>[] entities;
 
     private final String dataSource;
 
-    public XbatisDDLAutoItem(String dbType, Mode mode, List<Class<?>> entities, String dataSource) {
+    public XbatisDDLAutoItem(String dbType, Mode mode, Class<?>[] entities, String dataSource) {
         this.dbType = dbType;
         this.mode = mode;
         this.entities = entities;
@@ -43,7 +41,7 @@ public class XbatisDDLAutoItem {
         return mode;
     }
 
-    public List<Class<?>> getEntities() {
+    public Class<?>[] getEntities() {
         return entities;
     }
 

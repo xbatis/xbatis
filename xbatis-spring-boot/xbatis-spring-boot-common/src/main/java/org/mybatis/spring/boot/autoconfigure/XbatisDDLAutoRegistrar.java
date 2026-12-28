@@ -48,7 +48,7 @@ public class XbatisDDLAutoRegistrar implements ImportBeanDefinitionRegistrar, Pr
         this.registerBeanDefinitions(registry, new AnnotationAttributes[]{annoAttrs});
     }
 
-    private List<XbatisDDLAutoItem> buildDDLAutoItems(AnnotationAttributes[] attributesList) {
+    private XbatisDDLAutoItem[] buildDDLAutoItems(AnnotationAttributes[] attributesList) {
         List<XbatisDDLAutoItem> items = new ArrayList<>();
         for (AnnotationAttributes attributes : attributesList) {
             Mode mode = (Mode) attributes.get(LambdaUtil.getName(XbatisDDLAutoScan::mode));
@@ -78,9 +78,9 @@ public class XbatisDDLAutoRegistrar implements ImportBeanDefinitionRegistrar, Pr
 
             String dbType = attributes.get(LambdaUtil.getName(XbatisDDLAutoScan::dbType)).toString();
             String dataSource = attributes.get(LambdaUtil.getName(XbatisDDLAutoScan::dataSource)).toString();
-            items.add(new XbatisDDLAutoItem(dbType, mode, entities, dataSource));
+            items.add(new XbatisDDLAutoItem(dbType, mode, entities.toArray(new Class[0]), dataSource));
         }
-        return items;
+        return items.toArray(new XbatisDDLAutoItem[0]);
     }
 
     public void registerBeanDefinitions(BeanDefinitionRegistry registry, AnnotationAttributes[] attributesList) {

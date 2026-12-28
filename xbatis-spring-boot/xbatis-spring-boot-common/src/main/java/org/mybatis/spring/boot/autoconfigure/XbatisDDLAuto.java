@@ -30,7 +30,6 @@ import org.springframework.core.Ordered;
 import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 
 import javax.sql.DataSource;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -41,7 +40,7 @@ public class XbatisDDLAuto implements BeanPostProcessor, Ordered {
     private final DataSource primary;
     private final Map<String, DataSource> dataSources;
     private final ApplicationEventPublisher applicationEventPublisher;
-    private List<XbatisDDLAutoItem> xbatisDDLAutoItems;
+    private XbatisDDLAutoItem[] xbatisDDLAutoItems;
 
     public XbatisDDLAuto(ApplicationEventPublisher applicationEventPublisher, DataSource primary, Map<String, DataSource> dataSources) {
         this.applicationEventPublisher = applicationEventPublisher;
@@ -75,7 +74,7 @@ public class XbatisDDLAuto implements BeanPostProcessor, Ordered {
             dbType = DbTypeUtil.getDbType(realDataSource);
         }
 
-        if (!item.getEntities().isEmpty()) {
+        if (item.getEntities() != null && item.getEntities().length >= 0) {
             DDLAuto.of(dbType)
                     .add(item.getEntities())
                     .mode(item.getMode())
@@ -99,7 +98,7 @@ public class XbatisDDLAuto implements BeanPostProcessor, Ordered {
         return BeanPostProcessor.super.postProcessBeforeInitialization(bean, beanName);
     }
 
-    public void setXbatisDDLAutoItems(List<XbatisDDLAutoItem> xbatisDDLAutoItems) {
+    public void setXbatisDDLAutoItems(XbatisDDLAutoItem[] xbatisDDLAutoItems) {
         this.xbatisDDLAutoItems = xbatisDDLAutoItems;
     }
 
