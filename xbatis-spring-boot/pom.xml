@@ -9,14 +9,17 @@
         <version>1.10.17</version>
         <relativePath>../xbatis-parent/pom.xml</relativePath>
     </parent>
+
+    <name>xbatis-spring-boot</name>
     <packaging>pom</packaging>
+    <artifactId>xbatis-spring-boot</artifactId>
 
     <modules>
         <module>xbatis-spring-boot-common</module>
-        <module>xbatis-spring-boot2-parent</module>
-        <module>xbatis-spring-boot3-parent</module>
-        <module>xbatis-spring-boot4-parent</module>
+        <module>xbatis-spring-boot2</module>
+        <module>xbatis-spring-boot3</module>
+        <module>xbatis-spring-boot4</module>
     </modules>
 
-    <artifactId>xbatis-spring-boot</artifactId>
+
 </project>
