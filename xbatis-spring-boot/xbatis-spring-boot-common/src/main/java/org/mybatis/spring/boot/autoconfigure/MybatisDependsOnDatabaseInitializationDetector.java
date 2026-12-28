@@ -33,4 +33,5 @@ class MybatisDependsOnDatabaseInitializationDetector
     protected Set<Class<?>> getDependsOnDatabaseInitializationBeanTypes() {
         return Collections.singleton(SqlSessionTemplate.class);
     }
+
 }
