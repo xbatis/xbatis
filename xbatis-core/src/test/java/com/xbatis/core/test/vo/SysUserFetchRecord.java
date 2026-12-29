@@ -15,8 +15,10 @@ public class SysUserFetchRecord {
     private final String userName;
 
     private final String password;
+
     @PutEnumValue(property = "id", target = PutValueEnum.class)
-    private final String id2;
+    private String id2;
+
     @Fetch(property = "id", targetProperty = "id", target = SysUser.class)
     private SysUser sysUser;
 }

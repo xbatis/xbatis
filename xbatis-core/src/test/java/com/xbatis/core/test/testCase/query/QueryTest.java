@@ -67,9 +67,9 @@ public class QueryTest extends BaseTest {
             assertEquals(list.get(1).getId(), 2);
             assertEquals(list.get(2).getId(), 3);
 
-            assertEquals(list.get(0).getUserName(), null);
-            assertEquals(list.get(1).getUserName(), null);
-            assertEquals(list.get(2).getUserName(), null);
+            assertNull(list.get(0).getUserName());
+            assertNull(list.get(1).getUserName());
+            assertNull(list.get(2).getUserName());
         }
     }
 
@@ -136,7 +136,7 @@ public class QueryTest extends BaseTest {
 
             assertEquals(list.get(0).getSysRole().getName(), "测试");
             assertEquals(list.get(1).getSysRole().getName(), "运维");
-            assertEquals(list.get(2).getSysRole(), null);
+            assertNull(list.get(2).getSysRole());
         }
     }
 
@@ -164,7 +164,7 @@ public class QueryTest extends BaseTest {
 
             assertEquals(list.get(0).getId2(), "测试ENUM" + list.get(0).getId());
             assertEquals(list.get(1).getId2(), "测试ENUM" + list.get(1).getId());
-            assertEquals(list.get(2).getId2(), null);
+            assertNull(list.get(2).getId2());
         }
     }
 
@@ -192,7 +192,7 @@ public class QueryTest extends BaseTest {
 
             assertEquals(list.get(0).getId2(), "测试ENUM" + list.get(0).getId());
             assertEquals(list.get(1).getId2(), "测试ENUM" + list.get(1).getId());
-            assertEquals(list.get(2).getId2(), null);
+            assertNull(list.get(2).getId2());
         }
     }
 
@@ -393,7 +393,7 @@ public class QueryTest extends BaseTest {
             boolean exists = sysUserMapper.exists(where -> {
                 where.eq(SysUser::getId, 2);
             });
-            assertEquals(exists, true);
+            assertTrue(exists);
         }
     }
 
@@ -954,7 +954,7 @@ public class QueryTest extends BaseTest {
             System.out.println(map);
             assertNotNull(map);
             assertEquals(map.get("userName"), "admin");
-            assertTrue(map instanceof Map);
+            assertInstanceOf(Map.class, map);
         }
 
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
@@ -1212,7 +1212,7 @@ public class QueryTest extends BaseTest {
             assertEquals(list.get(0).getRoleId(), 1);
             assertEquals(list.get(1).getRoleId(), 2);
             assertEquals(list.get(2).getRoleId(), 2);
-            assertEquals(list.get(3).getRoleId(), null);
+            assertNull(list.get(3).getRoleId());
         }
     }
 
