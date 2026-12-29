@@ -23,7 +23,7 @@
         <maven.compiler.target>17</maven.compiler.target>
         <maven.compiler.release>17</maven.compiler.release>
 
-        <xbatis-datasource-routing.version>1.1.6-spring-boot4</xbatis-datasource-routing.version>
+        <xbatis-datasource-routing.version>1.1.7-spring-boot4</xbatis-datasource-routing.version>
 
         <logback.version>1.6.8</logback.version>
         <slf4j.version>2.0.20</slf4j.version>
