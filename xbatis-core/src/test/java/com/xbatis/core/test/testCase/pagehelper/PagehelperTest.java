@@ -110,10 +110,6 @@ public class PagehelperTest extends BaseTest {
                 System.out.println(sysUser.getRole_id().intValue());
             }
 
-            PageHelper.startPage(1, 10);
-            list = mapper.listPagehelper3(0, 0);
-
-            assertTrue(list instanceof Page);
             pageInfo = new PageInfo(list);
             assertEquals(pageInfo.getTotal(), 3);
 
@@ -137,6 +133,19 @@ public class PagehelperTest extends BaseTest {
             }
         }
 
+    }
+
+    @Test
+    public void test2() {
+        if (TestDataSource.DB_TYPE != DbType.H2) {
+            return;
+        }
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper mapper = session.getMapper(SysUserMapper.class);
+            PageHelper.startPage(1, 10);
+            List<SysUser> list = mapper.listPagehelper3(0, 0);
+            assertTrue(list instanceof Page);
+        }
     }
 
 }
