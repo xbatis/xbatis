@@ -68,4 +68,18 @@ public class MybatisResultSetWrapper extends ResultSetWrapper {
                     .collect(Collectors.toList());
         });
     }
+
+    public List<MybatisResultMapping> getMybatisConstructorResultMappings(ResultMap resultMap, String columnPrefix) {
+        final String upperColumnPrefix = columnPrefix == null ? null : toUpperCase(columnPrefix);
+        final String ss = "constructor-" + getMapKey(resultMap, columnPrefix);
+        return resultMappingCache.computeIfAbsent(ss, k -> {
+            return resultMap.getConstructorResultMappings().stream()
+                    .map(i -> {
+                        String column = prependPrefix(i.getColumn(), upperColumnPrefix);
+                        String upperColumn = toUpperCase(column);
+                        return new MybatisResultMapping(i, column, upperColumn, columnIndexMap.get(upperColumn));
+                    })
+                    .collect(Collectors.toList());
+        });
+    }
 }

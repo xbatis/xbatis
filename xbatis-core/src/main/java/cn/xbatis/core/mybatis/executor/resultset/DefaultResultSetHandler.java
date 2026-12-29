@@ -525,6 +525,9 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
             if (typeHandler == null) {
                 typeHandler = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
             }
+            if (mybatisResultMapping.getColumnIndex() == null) {
+                return null;
+            }
             return typeHandler.getResult(rs, mybatisResultMapping.getColumnIndex());
         }
     }
@@ -600,8 +603,7 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                     if (typeHandlerRegistry.hasTypeHandler(propertyType, rsw.getJdbcType(columnName))) {
                         final TypeHandler<?> typeHandler = rsw.getTypeHandler(propertyType, columnName);
                         final String upperColumn = rsw.toUpperCase(columnName);
-                        autoMapping
-                                .add(new UnMappedColumnAutoMapping(columnName, property, typeHandler, propertyType.isPrimitive(), upperColumn, rsw.getColumnIndex(upperColumn)));
+                        autoMapping.add(new UnMappedColumnAutoMapping(columnName, property, typeHandler, propertyType.isPrimitive(), upperColumn, rsw.getColumnIndex(upperColumn)));
                     } else if (isForMap) {
                         final String upperColumn = rsw.toUpperCase(columnName);
                         autoMapping
@@ -712,11 +714,13 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         return resultObject;
     }
 
-    private Object createResultObject(ResultSetWrapper rsw, ResultMap resultMap, List<Class<?>> constructorArgTypes,
+    private Object createResultObject(ResultSetWrapper resultSetWrapper, ResultMap resultMap, List<Class<?>> constructorArgTypes,
                                       List<Object> constructorArgs, String columnPrefix) throws SQLException {
         final Class<?> resultType = resultMap.getType();
         final MetaClass metaType = MetaClass.forClass(resultType, reflectorFactory);
-        final List<ResultMapping> constructorMappings = resultMap.getConstructorResultMappings();
+        final MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
+        final List<MybatisResultMapping> constructorMappings = rsw.getMybatisConstructorResultMappings(resultMap, columnPrefix);
+
         if (hasTypeHandlerForResultObject(rsw, resultType)) {
             return createPrimitiveResultObject(rsw, resultMap, columnPrefix);
         }
@@ -728,9 +732,6 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         } else if (shouldApplyAutomaticMappings(resultMap, false)) {
             return createByConstructorSignature(rsw, resultMap, columnPrefix, resultType, constructorArgTypes,
                     constructorArgs);
-        } else if (!metaType.hasDefaultConstructor()) {
-            return createByConstructorSignature(rsw, resultMap, columnPrefix, resultType, constructorArgTypes,
-                    constructorArgs);
         }
         throw new ExecutorException("Do not know how to create an instance of " + resultType);
     }
@@ -740,24 +741,27 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
     //
 
     Object createParameterizedResultObject(ResultSetWrapper rsw, Class<?> resultType,
-                                           List<ResultMapping> constructorMappings, List<Class<?>> constructorArgTypes, List<Object> constructorArgs,
+                                           List<MybatisResultMapping> constructorMappings, List<Class<?>> constructorArgTypes, List<Object> constructorArgs,
                                            String columnPrefix) {
         boolean foundValues = false;
-        for (ResultMapping constructorMapping : constructorMappings) {
-            final Class<?> parameterType = constructorMapping.getJavaType();
-            final String column = constructorMapping.getColumn();
+        for (MybatisResultMapping constructorMapping : constructorMappings) {
+            final Class<?> parameterType = constructorMapping.getResultMapping().getJavaType();
             final Object value;
             try {
-                if (constructorMapping.getNestedQueryId() != null) {
-                    value = getNestedQueryConstructorValue(rsw.getResultSet(), constructorMapping, columnPrefix);
-                } else if (constructorMapping.getNestedResultMapId() != null) {
-                    String constructorColumnPrefix = getColumnPrefix(rsw, columnPrefix, constructorMapping);
+                if (constructorMapping.getResultMapping().getNestedQueryId() != null) {
+                    value = getNestedQueryConstructorValue(rsw.getResultSet(), constructorMapping.getResultMapping(), columnPrefix);
+                } else if (constructorMapping.getResultMapping().getNestedResultMapId() != null) {
+                    String constructorColumnPrefix = getColumnPrefix(rsw, columnPrefix, constructorMapping.getResultMapping());
                     final ResultMap resultMap = resolveDiscriminatedResultMap(rsw.getResultSet(),
-                            configuration.getResultMap(constructorMapping.getNestedResultMapId()), constructorColumnPrefix);
+                            configuration.getResultMap(constructorMapping.getResultMapping().getNestedResultMapId()), constructorColumnPrefix);
                     value = getRowValue(rsw, resultMap, constructorColumnPrefix);
                 } else {
-                    final TypeHandler<?> typeHandler = constructorMapping.getTypeHandler();
-                    value = typeHandler.getResult(rsw.getResultSet(), prependPrefix(column, columnPrefix));
+                    if (constructorMapping.getColumnIndex() == null) {
+                        value = null;
+                    } else {
+                        final TypeHandler<?> typeHandler = constructorMapping.getResultMapping().getTypeHandler();
+                        value = typeHandler.getResult(rsw.getResultSet(), constructorMapping.getColumnIndex());
+                    }
                 }
             } catch (ResultMapException | SQLException e) {
                 throw new ExecutorException("Could not process result for mapping: " + constructorMapping, e);

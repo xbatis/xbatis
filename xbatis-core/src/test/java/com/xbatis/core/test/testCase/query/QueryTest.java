@@ -30,9 +30,7 @@ import com.xbatis.core.test.mapper.SysUserMapper;
 import com.xbatis.core.test.mapper.SysUserRoleMiddleMapper;
 import com.xbatis.core.test.testCase.BaseTest;
 import com.xbatis.core.test.testCase.TestDataSource;
-import com.xbatis.core.test.vo.SysUserCalcSelectVo;
-import com.xbatis.core.test.vo.SysUserHandlerVo;
-import com.xbatis.core.test.vo.SysUserRoleMiddleVo;
+import com.xbatis.core.test.vo.*;
 import db.sql.api.DbModel;
 import db.sql.api.DbType;
 import db.sql.api.Getters;
@@ -72,6 +70,129 @@ public class QueryTest extends BaseTest {
             assertEquals(list.get(0).getUserName(), null);
             assertEquals(list.get(1).getUserName(), null);
             assertEquals(list.get(2).getUserName(), null);
+        }
+    }
+
+    @Test
+    public void queryRecordClass() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUserRecord> list = QueryChain.of(sysUserMapper)
+                    .select(SysUser::getId, SysUser::getUserName, SysUser::getPassword)
+                    .returnType(SysUserRecord.class)
+                    .orderBy(SysUser::getId)
+                    .list();
+            list.stream().forEach(System.out::println);
+            assertEquals(list.size(), 3);
+            assertEquals(list.get(0).getId(), 1);
+            assertEquals(list.get(1).getId(), 2);
+            assertEquals(list.get(2).getId(), 3);
+
+            assertEquals(list.get(0).getUserName(), "admin");
+            assertEquals(list.get(1).getUserName(), "test1");
+            assertEquals(list.get(2).getUserName(), "test2");
+        }
+    }
+
+    @Test
+    public void queryRecordClass2() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUserRecord2> list = QueryChain.of(sysUserMapper)
+                    .returnType(SysUserRecord2.class)
+                    .orderBy(SysUser::getId)
+                    .list();
+            list.stream().forEach(System.out::println);
+            assertEquals(list.size(), 3);
+            assertEquals(list.get(0).getId(), 1);
+            assertEquals(list.get(1).getId(), 2);
+            assertEquals(list.get(2).getId(), 3);
+
+            assertEquals(list.get(0).getUserName(), "admin");
+            assertEquals(list.get(1).getUserName(), "test1");
+            assertEquals(list.get(2).getUserName(), "test2");
+        }
+    }
+
+    @Test
+    public void queryRecordClass3() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUserRecord3> list = QueryChain.of(sysUserMapper)
+                    .from(SysUser.class)
+                    .leftJoin(SysUser::getId, SysRole::getId)
+                    .returnType(SysUserRecord3.class)
+                    .orderBy(SysUser::getId)
+                    .list();
+            list.stream().forEach(System.out::println);
+            assertEquals(list.size(), 3);
+            assertEquals(list.get(0).getId(), 1);
+            assertEquals(list.get(1).getId(), 2);
+            assertEquals(list.get(2).getId(), 3);
+
+            assertEquals(list.get(0).getUserName(), "admin");
+            assertEquals(list.get(1).getUserName(), "test1");
+            assertEquals(list.get(2).getUserName(), "test2");
+
+            assertEquals(list.get(0).getSysRole().getName(), "测试");
+            assertEquals(list.get(1).getSysRole().getName(), "运维");
+            assertEquals(list.get(2).getSysRole(), null);
+        }
+    }
+
+    @Test
+    public void queryRecordClass4() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUserFetchRecord> list = QueryChain.of(sysUserMapper)
+                    .returnType(SysUserFetchRecord.class)
+                    .orderBy(SysUser::getId)
+                    .list();
+            list.stream().forEach(System.out::println);
+            assertEquals(list.size(), 3);
+            assertEquals(list.get(0).getId(), 1);
+            assertEquals(list.get(1).getId(), 2);
+            assertEquals(list.get(2).getId(), 3);
+
+            assertEquals(list.get(0).getUserName(), "admin");
+            assertEquals(list.get(1).getUserName(), "test1");
+            assertEquals(list.get(2).getUserName(), "test2");
+
+            assertEquals(list.get(0).getSysUser().getUserName(), "admin");
+            assertEquals(list.get(1).getSysUser().getUserName(), "test1");
+            assertEquals(list.get(2).getSysUser().getUserName(), "test2");
+
+            assertEquals(list.get(0).getId2(), "测试ENUM" + list.get(0).getId());
+            assertEquals(list.get(1).getId2(), "测试ENUM" + list.get(1).getId());
+            assertEquals(list.get(2).getId2(), null);
+        }
+    }
+
+    @Test
+    public void queryRecordClass5() {
+        try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
+            SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
+            List<SysUserFetchRecord2> list = QueryChain.of(sysUserMapper)
+                    .returnType(SysUserFetchRecord2.class)
+                    .orderBy(SysUser::getId)
+                    .list();
+            list.stream().forEach(System.out::println);
+            assertEquals(list.size(), 3);
+            assertEquals(list.get(0).getId(), 1);
+            assertEquals(list.get(1).getId(), 2);
+            assertEquals(list.get(2).getId(), 3);
+
+            assertEquals(list.get(0).getUserName(), "admin");
+            assertEquals(list.get(1).getUserName(), "test1");
+            assertEquals(list.get(2).getUserName(), "test2");
+
+            assertEquals(list.get(0).getSysUser().getUserName(), "admin");
+            assertEquals(list.get(1).getSysUser().getUserName(), "test1");
+            assertEquals(list.get(2).getSysUser().getUserName(), "test2");
+
+            assertEquals(list.get(0).getId2(), "测试ENUM" + list.get(0).getId());
+            assertEquals(list.get(1).getId2(), "测试ENUM" + list.get(1).getId());
+            assertEquals(list.get(2).getId2(), null);
         }
     }
 

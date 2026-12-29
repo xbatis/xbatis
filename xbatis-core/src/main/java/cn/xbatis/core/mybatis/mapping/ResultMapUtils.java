@@ -25,12 +25,14 @@ import cn.xbatis.db.annotations.ResultId;
 import cn.xbatis.db.annotations.Table;
 import db.sql.api.impl.tookit.SqlUtil;
 import db.sql.api.tookit.PropertyNamer;
+import org.apache.ibatis.mapping.ResultFlag;
 import org.apache.ibatis.mapping.ResultMap;
 import org.apache.ibatis.mapping.ResultMapping;
 import org.apache.ibatis.type.JdbcType;
 import org.apache.ibatis.type.TypeHandler;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.*;
 
 public final class ResultMapUtils {
@@ -82,10 +84,12 @@ public final class ResultMapUtils {
             list.add(configuration.buildResultMapping(isResultId, fieldInfo, columnName, jdbcType, typeHandler));
         }
 
-        list.add(configuration.buildResultMapping(isResultId, fieldInfo, SqlUtil.getAsName(fieldInfo.getClazz(), fieldInfo.getField()), jdbcType, typeHandler));
-
-        if (fieldNameMapping && mappedColumn.add(fieldInfo.getField().getName())) {
-            list.add(configuration.buildResultMapping(isResultId, fieldInfo, fieldInfo.getField().getName(), jdbcType, typeHandler));
+        if (!Modifier.isFinal(fieldInfo.getField().getModifiers())) {
+            //非 final字段的话 大小写 和 特殊 SysUser$$id 都配置上
+            list.add(configuration.buildResultMapping(isResultId, fieldInfo, SqlUtil.getAsName(fieldInfo.getClazz(), fieldInfo.getField()), jdbcType, typeHandler));
+            if (fieldNameMapping && mappedColumn.add(fieldInfo.getField().getName())) {
+                list.add(configuration.buildResultMapping(isResultId, fieldInfo, fieldInfo.getField().getName(), jdbcType, typeHandler));
+            }
         }
         return list;
     }
@@ -122,20 +126,24 @@ public final class ResultMapUtils {
 
             JdbcType jdbcType = JdbcType.UNDEFINED;
             Set<String> mappedColumns = new HashSet<>();
-            if (field.isAnnotationPresent(ResultField.class)) {
-                ResultField resultField = field.getAnnotation(ResultField.class);
-                jdbcType = resultField.jdbcType();
-                typeHandler = resultField.typeHandler();
-                for (String columnName : resultField.value()) {
-                    if (!columnName.isEmpty() && mappedColumns.add(columnName)) {
-                        resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, columnName, jdbcType, typeHandler));
+
+            if (!Modifier.isFinal(fieldInfo.getField().getModifiers())) {
+                //非 final字段的话 大小写 和 特殊 SysUser$$id 都配置上
+                if (field.isAnnotationPresent(ResultField.class)) {
+                    ResultField resultField = field.getAnnotation(ResultField.class);
+                    jdbcType = resultField.jdbcType();
+                    typeHandler = resultField.typeHandler();
+                    for (String columnName : resultField.value()) {
+                        if (!columnName.isEmpty() && mappedColumns.add(columnName)) {
+                            resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, columnName, jdbcType, typeHandler));
+                        }
                     }
                 }
-            }
 
-            resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, SqlUtil.getAsName(clazz, field), jdbcType, typeHandler));
-            if (mappedColumns.add(field.getName())) {
-                resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, field.getName(), jdbcType, typeHandler));
+                resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, SqlUtil.getAsName(clazz, field), jdbcType, typeHandler));
+                if (mappedColumns.add(field.getName())) {
+                    resultMappings.add(configuration.buildResultMapping(resultId, fieldInfo, field.getName(), jdbcType, typeHandler));
+                }
             }
 
             String underscore = PropertyNamer.camelToUnderscore(field.getName());
@@ -199,10 +207,16 @@ public final class ResultMapUtils {
 
         configuration.addResultMap(resultMap);
 
+        List<ResultFlag> resultFlags = new ArrayList<>();
+        if (Modifier.isFinal(nestedResultInfo.getField().getModifiers())) {
+            resultFlags.add(ResultFlag.CONSTRUCTOR);
+        }
+
         //构建内嵌ResultMapping
         return new ResultMapping.Builder(configuration, nestedResultInfo.getField().getName())
                 .javaType(nestedResultInfo.getFieldInfo().getTypeClass())
                 .jdbcType(JdbcType.UNDEFINED)
+                .flags(resultFlags)
                 .nestedResultMapId(nestedPath).build();
     }
 
@@ -217,13 +231,19 @@ public final class ResultMapUtils {
     private static List<ResultMapping> createResultMapping(MybatisConfiguration configuration, List<ResultFieldInfo> resultFieldInfos) {
         List<ResultMapping> resultMappings = new ArrayList<>();
         //  字段 构建
-        resultFieldInfos.stream().filter(ResultFieldInfo::isResultMapping).forEach(item -> {
-            if (item instanceof ResultTableFieldInfo) {
-                ResultTableFieldInfo resultTableFieldInfo = (ResultTableFieldInfo) item;
-                resultMappings.addAll(createResultMapping(configuration, resultTableFieldInfo));
-            } else {
-                resultMappings.addAll(createResultMapping(configuration, item));
+        resultFieldInfos.stream().forEach(item -> {
+            if (item.isResultMapping()) {
+                if (item instanceof ResultTableFieldInfo) {
+                    ResultTableFieldInfo resultTableFieldInfo = (ResultTableFieldInfo) item;
+                    resultMappings.addAll(createResultMapping(configuration, resultTableFieldInfo));
+                } else {
+                    resultMappings.addAll(createResultMapping(configuration, item));
+                }
+            } else if (Modifier.isFinal(item.getFieldInfo().getField().getModifiers())) {
+                //final 字符 需要作为 构造参数 注入
+                resultMappings.add(configuration.buildResultMapping(false, item.getFieldInfo(), "", JdbcType.UNDEFINED, UnknownTypeHandler.class));
             }
+
         });
         return resultMappings;
     }
@@ -241,6 +261,10 @@ public final class ResultMapUtils {
         if (mappedColumn.add(resultFieldInfo.getMappingColumnName())) {
             resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), resultFieldInfo.getMappingColumnName(), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
             resultMappingList.add(resultMapping);
+        }
+        if (Modifier.isFinal(resultFieldInfo.getFieldInfo().getField().getModifiers())) {
+            //final字段的话 就映射一个
+            return resultMappingList;
         }
 
         String sqlAsName = SqlUtil.getAsName(resultFieldInfo.getFieldInfo().getClazz(), resultFieldInfo.getFieldInfo().getField());

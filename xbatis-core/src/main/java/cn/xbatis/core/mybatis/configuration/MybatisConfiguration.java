@@ -45,7 +45,8 @@ import org.apache.ibatis.type.TypeHandler;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
-import java.util.Collections;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -276,9 +277,15 @@ public class MybatisConfiguration extends Configuration {
                 .javaType(fieldInfo.getTypeClass())
                 .jdbcType(jdbcType)
                 .typeHandler(MybatisTypeHandlerUtil.getTypeHandler(this, fieldInfo, typeHandlerClass, jdbcType));
+        List<ResultFlag> resultFlags = new ArrayList<>();
         if (id) {
-            resultMappingBuilder.flags(Collections.singletonList(ResultFlag.ID));
+            resultFlags.add(ResultFlag.ID);
         }
+
+        if (Modifier.isFinal(fieldInfo.getField().getModifiers())) {
+            resultFlags.add(ResultFlag.CONSTRUCTOR);
+        }
+        resultMappingBuilder.flags(resultFlags);
         return resultMappingBuilder.build();
     }
 

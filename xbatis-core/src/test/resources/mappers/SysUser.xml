@@ -24,14 +24,14 @@
     <select id="listPagehelper3" resultMap="sysUser">
         select id, role_id role_id2, create_time
         from t_sys_user t
-        where id > #{arg0}
+        where id > #{param1}
           and id > #{id2}
     </select>
 
     <select id="listPagehelper4" resultMap="sysUser">
         select id, role_id role_id2, create_time
         from t_sys_user t
-        where ${arg0.whereScript}
+        where ${param1.whereScript}
           and ${id2.whereScript}
     </select>
 </mapper>
