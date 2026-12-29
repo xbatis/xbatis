@@ -8,10 +8,10 @@ import org.springframework.javapoet.CodeBlock;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-public class XbatisValueCodeGeneratorDelegate implements org.springframework.aot.generate.ValueCodeGenerator.Delegate{
+public class XbatisValueCodeGeneratorDelegate implements org.springframework.aot.generate.ValueCodeGenerator.Delegate {
     @Override
     public CodeBlock generateCode(ValueCodeGenerator valueCodeGenerator, Object value) {
-        if (value instanceof XbatisDDLAutoItem){
+        if (value instanceof XbatisDDLAutoItem) {
             XbatisDDLAutoItem item = (XbatisDDLAutoItem) value;
             String entitiesCode = Arrays.stream(item.getEntities())
                     .map(clazz -> clazz.getName() + ".class")

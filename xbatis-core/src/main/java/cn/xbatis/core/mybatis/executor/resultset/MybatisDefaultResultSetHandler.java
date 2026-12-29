@@ -60,7 +60,7 @@ import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private final static String FETCH_MATCH_COLUMN = "M$V";
-    private static final String QUERY_LIST_MAPPED_STATEMENT_ID = BasicMapper.class.getName()+".$list";
+    private static final String QUERY_LIST_MAPPED_STATEMENT_ID = BasicMapper.class.getName() + ".$list";
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
     private final Map<FetchInfo, Map<Object, List<Object>>> singleFetchCache = new HashMap<>();
