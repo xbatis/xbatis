@@ -239,8 +239,8 @@ public final class ResultMapUtils {
                 } else {
                     resultMappings.addAll(createResultMapping(configuration, item));
                 }
-            } else if (Modifier.isFinal(item.getFieldInfo().getField().getModifiers())) {
-                //final 字符 需要作为 构造参数 注入
+            } else {
+                // 非映射字段 注入空列映射
                 resultMappings.add(configuration.buildResultMapping(false, item.getFieldInfo(), "", JdbcType.UNDEFINED, UnknownTypeHandler.class));
             }
 
@@ -258,7 +258,10 @@ public final class ResultMapUtils {
         List<ResultMapping> resultMappingList = new ArrayList<>(5);
         Set<String> mappedColumn = new HashSet<>();
         ResultMapping resultMapping;
-        if (mappedColumn.add(resultFieldInfo.getMappingColumnName())) {
+        if (!resultFieldInfo.isFieldNameMapping()) {
+            // 非映射字段 注入空列映射
+            resultMappingList.add(configuration.buildResultMapping(false, resultFieldInfo.getFieldInfo(), "", JdbcType.UNDEFINED, UnknownTypeHandler.class));
+        } else if (mappedColumn.add(resultFieldInfo.getMappingColumnName())) {
             resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), resultFieldInfo.getMappingColumnName(), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
             resultMappingList.add(resultMapping);
         }

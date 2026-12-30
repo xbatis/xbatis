@@ -29,6 +29,8 @@ public class PutValueInfo {
 
     private final Field field;
 
+    private final String fieldName;
+
     private final FieldInfo fieldInfo;
 
     private final PutValue annotation;
@@ -47,6 +49,7 @@ public class PutValueInfo {
     public PutValueInfo(Class clazz, Field field, PutValue annotation, Class<?>[] valueTypes, String[] valuesColumn, TypeHandler<?>[] valuesTypeHandler) {
         this.field = field;
         this.fieldInfo = new FieldInfo(clazz, field);
+        this.fieldName = fieldInfo.getField().getName();
         this.annotation = annotation;
         this.valueTypes = valueTypes;
         this.valuesColumn = valuesColumn;

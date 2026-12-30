@@ -24,6 +24,7 @@ import org.apache.ibatis.type.TypeHandler;
 public class PutEnumValueInfo {
 
     private final FieldInfo fieldInfo;
+    private final String fieldName;
 
     private final String valueColumn;
     private final Class<?> valueType;
@@ -34,6 +35,7 @@ public class PutEnumValueInfo {
 
     public PutEnumValueInfo(FieldInfo fieldInfo, PutEnumValue annotation, Class<?> valueType, String valueColumn, TypeHandler<?> valueTypeHandler) {
         this.fieldInfo = fieldInfo;
+        this.fieldName = fieldInfo.getField().getName();
         this.valueType = valueType;
         this.valueColumn = valueColumn;
         this.valueTypeHandler = valueTypeHandler;

@@ -13,6 +13,8 @@
  */
 package cn.xbatis.core.mybatis.executor.resultset;
 
+import cn.xbatis.core.db.reflect.PutEnumValueInfo;
+import cn.xbatis.core.db.reflect.PutValueInfo;
 import cn.xbatis.core.mybatis.configuration.MybatisConfiguration;
 import cn.xbatis.core.util.NamingUtil;
 import cn.xbatis.db.UnknownTypeHandler;
@@ -463,18 +465,55 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
     }
 
+    // 空方法 用于占位
+    protected Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz) {
+        return null;
+    }
+
+    // 空方法 用于占位
+    protected Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
+        return null;
+    }
+
+    // 空方法 用于占位
+    protected Map<String, PutValueInfo> getPutValueMap(Class clazz) {
+        return null;
+    }
+
+    // 空方法 用于占位
+    protected Object convertPutValue(Map<String, PutValueInfo> putMap, String fieldName, MybatisResultSetWrapper rsw) {
+        return null;
+    }
 
     private boolean applyPropertyMappings(ResultSetWrapper resultSetWrapper, ResultMap resultMap, MetaObject metaObject,
                                           ResultLoaderMap lazyLoader, String columnPrefix) throws SQLException {
         MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
         boolean foundValues = false;
         final List<MybatisResultMapping> mybatisResultMappings = rsw.getMybatisResultMappings(resultMap, columnPrefix);
+
+        Map<String, PutEnumValueInfo> putEnumValueInfoMap = getPutEnumValueMap(resultMap.getType());
+        Map<String, PutValueInfo> putValueInfoMap = getPutValueMap(resultMap.getType());
+
         for (MybatisResultMapping mybatisResultMapping : mybatisResultMappings) {
             ResultMapping propertyMapping = mybatisResultMapping.getResultMapping();
             String column = mybatisResultMapping.getColumn();
             if (propertyMapping.getNestedResultMapId() != null) {
                 // the user added a column attribute to a nested result map, ignore it
                 column = null;
+            } else if (column != null && column.isEmpty()) {
+                final String property = propertyMapping.getProperty();
+                if (property == null) {
+                    continue;
+                }
+                Object value = convertPutEnumValue(putEnumValueInfoMap, propertyMapping.getProperty(), rsw);
+                if (value == null) {
+                    value = convertPutValue(putValueInfoMap, propertyMapping.getProperty(), rsw);
+                }
+                if (value != null
+                        || this.isCallSettersOnNulls() && !metaObject.getSetterType(property).isPrimitive()) {
+                    // gcode issue #377, call setter on nulls (value is not 'found')
+                    metaObject.setValue(property, value);
+                }
             }
 
             if (propertyMapping.isCompositeResult()
@@ -744,9 +783,11 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                                            List<MybatisResultMapping> constructorMappings, List<Class<?>> constructorArgTypes, List<Object> constructorArgs,
                                            String columnPrefix) {
         boolean foundValues = false;
+        Map<String, PutEnumValueInfo> putEnumValueInfoMap = getPutEnumValueMap(resultType);
+        Map<String, PutValueInfo> putValueInfoMap = getPutValueMap(resultType);
         for (MybatisResultMapping constructorMapping : constructorMappings) {
             final Class<?> parameterType = constructorMapping.getResultMapping().getJavaType();
-            final Object value;
+            Object value;
             try {
                 if (constructorMapping.getResultMapping().getNestedQueryId() != null) {
                     value = getNestedQueryConstructorValue(rsw.getResultSet(), constructorMapping.getResultMapping(), columnPrefix);
@@ -757,7 +798,14 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                     value = getRowValue(rsw, resultMap, constructorColumnPrefix);
                 } else {
                     if (constructorMapping.getColumnIndex() == null) {
-                        value = null;
+                        if (constructorMapping.getColumn().isEmpty()) {
+                            value = convertPutEnumValue(putEnumValueInfoMap, constructorMapping.getResultMapping().getProperty(), (MybatisResultSetWrapper) rsw);
+                            if (value == null) {
+                                value = convertPutValue(putValueInfoMap, constructorMapping.getResultMapping().getProperty(), (MybatisResultSetWrapper) rsw);
+                            }
+                        } else {
+                            value = null;
+                        }
                     } else {
                         final TypeHandler<?> typeHandler = constructorMapping.getResultMapping().getTypeHandler();
                         value = typeHandler.getResult(rsw.getResultSet(), constructorMapping.getColumnIndex());

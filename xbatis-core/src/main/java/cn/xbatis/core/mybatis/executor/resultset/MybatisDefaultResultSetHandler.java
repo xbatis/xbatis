@@ -55,6 +55,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -79,8 +80,8 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private BaseQuery<?, ?> baseQuery;
     private Consumer onRowEvent;
     private Class<?> returnType;
-    private Map<Class, List<PutEnumValueInfo>> putEnumValueInfoMap;
-    private Map<Class, List<PutValueInfo>> putValueInfoMap;
+    private Map<Class, Map<String, PutEnumValueInfo>> putEnumValueInfoMap;
+    private Map<Class, Map<String, PutValueInfo>> putValueInfoMap;
     private Map<String, Object> putValueSessionCache;
     private Map<Class, List<CreatedEventInfo>> createdEventInfos;
     private int fetchMatchColumn = -1;
@@ -100,8 +101,30 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                 if (baseQuery != null) {
                     this.fetchFilters = baseQuery.getFetchFilters();
                     this.fetchEnables = baseQuery.getFetchEnables();
-                    this.putEnumValueInfoMap = resultInfo.getPutEnumValueInfoMap();
-                    this.putValueInfoMap = resultInfo.getPutValueInfoMap();
+                    this.putEnumValueInfoMap = resultInfo.getPutEnumValueInfoMap().entrySet()
+                            .stream()
+                            .collect(Collectors.toMap(
+                                    Map.Entry::getKey,
+                                    entry -> entry.getValue()
+                                            .stream()
+                                            .collect(Collectors.toMap(
+                                                    PutEnumValueInfo::getFieldName,
+                                                    Function.identity(),
+                                                    (first, second) -> first
+                                            ))
+                            ));
+                    this.putValueInfoMap = resultInfo.getPutValueInfoMap().entrySet()
+                            .stream()
+                            .collect(Collectors.toMap(
+                                    Map.Entry::getKey,
+                                    entry -> entry.getValue()
+                                            .stream()
+                                            .collect(Collectors.toMap(
+                                                    PutValueInfo::getFieldName,
+                                                    Function.identity(),
+                                                    (first, second) -> first
+                                            ))
+                            ));
                     this.createdEventInfos = resultInfo.getCreatedEventInfos();
 
                     if (Objects.nonNull(resultInfo.getFetchInfoMap()) && !resultInfo.getFetchInfoMap().isEmpty()) {
@@ -206,46 +229,49 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         onRowEvent.accept(rowValue);
     }
 
-    private void putEnumValue(Object rowValue, ResultSet resultSet) {
-        if (Objects.isNull(putEnumValueInfoMap) || putEnumValueInfoMap.isEmpty()) {
-            return;
+    @Override
+    protected Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz) {
+        if (this.putEnumValueInfoMap == null || this.putEnumValueInfoMap.isEmpty()) {
+            return null;
         }
-        if (Objects.isNull(rowValue)) {
-            return;
+        return this.putEnumValueInfoMap.get(clazz);
+    }
+
+    @Override
+    protected Map<String, PutValueInfo> getPutValueMap(Class clazz) {
+        if (this.putValueInfoMap == null || this.putValueInfoMap.isEmpty()) {
+            return null;
+        }
+        return this.putValueInfoMap.get(clazz);
+    }
+
+    @Override
+    protected Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
+        if (Objects.isNull(putEnumMap) || putEnumMap.isEmpty()) {
+            return null;
         }
 
-        List<PutEnumValueInfo> putEnumValueInfos = putEnumValueInfoMap.get(rowValue.getClass());
-        if (Objects.isNull(putEnumValueInfos) || putEnumValueInfos.isEmpty()) {
-            return;
+        PutEnumValueInfo item = putEnumMap.get(fieldName);
+        if (Objects.isNull(item)) {
+            return null;
         }
-        putEnumValueInfos.forEach(item -> {
-            Object codeValue;
-            try {
-                TypeHandler<?> typeHandler = item.getValueTypeHandler();
-                if (Objects.isNull(typeHandler)) {
-                    typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueType());
-                    item.setValueTypeHandler(typeHandler);
-                }
-                if (Objects.nonNull(typeHandler)) {
-                    codeValue = typeHandler.getResult(resultSet, item.getValueColumn());
-                } else {
-                    codeValue = resultSet.getObject(item.getValueColumn());
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
 
-            Object targetValue = PutEnumValueUtil.getEnumValue(codeValue, item);
-            if (Objects.isNull(targetValue)) {
-                return;
+        Object codeValue;
+        try {
+            TypeHandler<?> typeHandler = item.getValueTypeHandler();
+            if (Objects.isNull(typeHandler)) {
+                typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueType());
+                item.setValueTypeHandler(typeHandler);
             }
-            try {
-                item.getWriteFieldInvoker().invoke(rowValue,
-                        new Object[]{targetValue});
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
+            if (Objects.nonNull(typeHandler)) {
+                codeValue = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValueColumn())));
+            } else {
+                codeValue = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValueColumn())));
             }
-        });
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return PutEnumValueUtil.getEnumValue(codeValue, item);
     }
 
     private Map<String, Object> getPutValueSessionCache() {
@@ -255,20 +281,18 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         return putValueSessionCache;
     }
 
-    private void putValue(Object rowValue, ResultSet resultSet) {
-        if (Objects.isNull(putValueInfoMap) || putValueInfoMap.isEmpty()) {
-            return;
-        }
-        if (Objects.isNull(rowValue)) {
-            return;
+    @Override
+    protected Object convertPutValue(Map<String, PutValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
+        if (Objects.isNull(putEnumMap) || putEnumMap.isEmpty()) {
+            return null;
         }
 
-        List<PutValueInfo> putValueInfos = putValueInfoMap.get(rowValue.getClass());
-        if (Objects.isNull(putValueInfos) || putValueInfos.isEmpty()) {
-            return;
+        PutValueInfo item = putEnumMap.get(fieldName);
+        if (Objects.isNull(item)) {
+            return null;
         }
-        putValueInfos.forEach(item -> {
-            Object[] values = new Object[item.getValuesColumn().length];
+
+        Object[] values = new Object[item.getValuesColumn().length];
             for (int i = 0; i < item.getValuesColumn().length; i++) {
                 try {
                     TypeHandler<?> typeHandler = item.getValueTypeHandler(i);
@@ -277,26 +301,16 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                         item.setValueTypeHandler(i, typeHandler);
                     }
                     if (Objects.nonNull(typeHandler)) {
-                        values[i] = typeHandler.getResult(resultSet, item.getValuesColumn()[i]);
+                        values[i] = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
                     } else {
-                        values[i] = resultSet.getObject(item.getValuesColumn()[i]);
+                        values[i] = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
                     }
                 } catch (SQLException e) {
                     throw new RuntimeException(e);
                 }
             }
 
-            Object targetValue = PutValueUtil.getPutValue(values, item, getPutValueSessionCache());
-            if (Objects.isNull(targetValue)) {
-                return;
-            }
-            try {
-                item.getWriteFieldInvoker().invoke(rowValue, new Object[]{targetValue});
-            } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
-            }
-        });
-
+        return PutValueUtil.getPutValue(values, item, getPutValueSessionCache());
     }
 
     private void onCreatedEvent(Object rowValue) {
@@ -332,9 +346,6 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
             rowValue = this.loadFetchValue(resultMap.getType(), fetchMap, filteredFetchInfos, rowValue, rsw.getResultSet());
         }
 
-        this.putEnumValue(rowValue, rsw.getResultSet());
-        this.putValue(rowValue, rsw.getResultSet());
-
         if (!hasFetch) {
             // 无Fetch 现在执行
             this.onCreatedEvent(rowValue);
@@ -368,9 +379,6 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
             List<FetchInfo> filteredFetchInfos = this.filteredFetchInfosMap == null ? null : this.filteredFetchInfosMap.get(returnType);
             rowValue = this.loadFetchValue(resultMap.getType(), fetchInfos, filteredFetchInfos, rowValue, rsw.getResultSet());
         }
-
-        this.putEnumValue(rowValue, rsw.getResultSet());
-        this.putValue(rowValue, rsw.getResultSet());
 
         if (!hasFetch) {
             this.onCreatedEvent(rowValue);
