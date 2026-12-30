@@ -59,7 +59,7 @@ import java.util.*;
  * @author Iwao AVE!
  * @author Kazuki Shimizu
  */
-public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultset.DefaultResultSetHandler {
+public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor.resultset.DefaultResultSetHandler {
 
     private static final Object DEFERRED = new Object();
     protected final Configuration configuration;
@@ -465,27 +465,17 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
     }
 
-    protected static final Map EMPTY_PUT_MAP = new HashMap();
+    // 空方法 用于占位
+    protected abstract Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz);
 
     // 空方法 用于占位
-    protected Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz) {
-        return EMPTY_PUT_MAP;
-    }
+    protected abstract Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw);
 
     // 空方法 用于占位
-    protected Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
-        return EMPTY_PUT_MAP;
-    }
+    protected abstract Map<String, PutValueInfo> getPutValueMap(Class clazz);
 
     // 空方法 用于占位
-    protected Map<String, PutValueInfo> getPutValueMap(Class clazz) {
-        return null;
-    }
-
-    // 空方法 用于占位
-    protected Object convertPutValue(Map<String, PutValueInfo> putMap, String fieldName, MybatisResultSetWrapper rsw) {
-        return null;
-    }
+    protected abstract Object convertPutValue(Map<String, PutValueInfo> putMap, String fieldName, MybatisResultSetWrapper rsw);
 
     private boolean applyPropertyMappings(ResultSetWrapper resultSetWrapper, ResultMap resultMap, MetaObject metaObject,
                                           ResultLoaderMap lazyLoader, String columnPrefix) throws SQLException {
