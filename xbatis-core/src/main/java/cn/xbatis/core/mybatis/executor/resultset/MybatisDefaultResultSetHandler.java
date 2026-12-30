@@ -293,22 +293,22 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         }
 
         Object[] values = new Object[item.getValuesColumn().length];
-            for (int i = 0; i < item.getValuesColumn().length; i++) {
-                try {
-                    TypeHandler<?> typeHandler = item.getValueTypeHandler(i);
-                    if (Objects.isNull(typeHandler)) {
-                        typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueTypes()[i]);
-                        item.setValueTypeHandler(i, typeHandler);
-                    }
-                    if (Objects.nonNull(typeHandler)) {
-                        values[i] = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
-                    } else {
-                        values[i] = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
-                    }
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
+        for (int i = 0; i < item.getValuesColumn().length; i++) {
+            try {
+                TypeHandler<?> typeHandler = item.getValueTypeHandler(i);
+                if (Objects.isNull(typeHandler)) {
+                    typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueTypes()[i]);
+                    item.setValueTypeHandler(i, typeHandler);
                 }
+                if (Objects.nonNull(typeHandler)) {
+                    values[i] = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
+                } else {
+                    values[i] = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
             }
+        }
 
         return PutValueUtil.getPutValue(values, item, getPutValueSessionCache());
     }
