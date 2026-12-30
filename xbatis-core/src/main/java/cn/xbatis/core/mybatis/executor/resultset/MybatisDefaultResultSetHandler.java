@@ -232,7 +232,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     @Override
     protected Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz) {
         if (this.putEnumValueInfoMap == null || this.putEnumValueInfoMap.isEmpty()) {
-            return null;
+            return EMPTY_PUT_MAP;
         }
         return this.putEnumValueInfoMap.get(clazz);
     }
@@ -240,14 +240,14 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     @Override
     protected Map<String, PutValueInfo> getPutValueMap(Class clazz) {
         if (this.putValueInfoMap == null || this.putValueInfoMap.isEmpty()) {
-            return null;
+            return EMPTY_PUT_MAP;
         }
         return this.putValueInfoMap.get(clazz);
     }
 
     @Override
     protected Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
-        if (Objects.isNull(putEnumMap) || putEnumMap.isEmpty()) {
+        if (putEnumMap.isEmpty()) {
             return null;
         }
 
@@ -286,7 +286,7 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
 
     @Override
     protected Object convertPutValue(Map<String, PutValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
-        if (Objects.isNull(putEnumMap) || putEnumMap.isEmpty()) {
+        if (putEnumMap.isEmpty()) {
             return null;
         }
 

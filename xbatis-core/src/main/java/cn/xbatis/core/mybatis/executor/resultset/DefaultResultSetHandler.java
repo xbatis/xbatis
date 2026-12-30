@@ -465,14 +465,16 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         }
     }
 
+    protected static final Map EMPTY_PUT_MAP = new HashMap();
+
     // 空方法 用于占位
     protected Map<String, PutEnumValueInfo> getPutEnumValueMap(Class clazz) {
-        return null;
+        return EMPTY_PUT_MAP;
     }
 
     // 空方法 用于占位
     protected Object convertPutEnumValue(Map<String, PutEnumValueInfo> putEnumMap, String fieldName, MybatisResultSetWrapper rsw) {
-        return null;
+        return EMPTY_PUT_MAP;
     }
 
     // 空方法 用于占位
@@ -491,8 +493,8 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
         boolean foundValues = false;
         final List<MybatisResultMapping> mybatisResultMappings = rsw.getMybatisResultMappings(resultMap, columnPrefix);
 
-        Map<String, PutEnumValueInfo> putEnumValueInfoMap = getPutEnumValueMap(resultMap.getType());
-        Map<String, PutValueInfo> putValueInfoMap = getPutValueMap(resultMap.getType());
+        Map<String, PutEnumValueInfo> putEnumValueInfoMap = null;
+        Map<String, PutValueInfo> putValueInfoMap = null;
 
         for (MybatisResultMapping mybatisResultMapping : mybatisResultMappings) {
             ResultMapping propertyMapping = mybatisResultMapping.getResultMapping();
@@ -505,8 +507,14 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                 if (property == null) {
                     continue;
                 }
+                if (putEnumValueInfoMap == null) {
+                    putEnumValueInfoMap = getPutEnumValueMap(resultMap.getType());
+                }
                 Object value = convertPutEnumValue(putEnumValueInfoMap, propertyMapping.getProperty(), rsw);
                 if (value == null) {
+                    if (putValueInfoMap == null) {
+                        putValueInfoMap = getPutValueMap(resultMap.getType());
+                    }
                     value = convertPutValue(putValueInfoMap, propertyMapping.getProperty(), rsw);
                 }
                 if (value != null
@@ -783,8 +791,8 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                                            List<MybatisResultMapping> constructorMappings, List<Class<?>> constructorArgTypes, List<Object> constructorArgs,
                                            String columnPrefix) {
         boolean foundValues = false;
-        Map<String, PutEnumValueInfo> putEnumValueInfoMap = getPutEnumValueMap(resultType);
-        Map<String, PutValueInfo> putValueInfoMap = getPutValueMap(resultType);
+        Map<String, PutEnumValueInfo> putEnumValueInfoMap = null;
+        Map<String, PutValueInfo> putValueInfoMap = null;
         for (MybatisResultMapping constructorMapping : constructorMappings) {
             final Class<?> parameterType = constructorMapping.getResultMapping().getJavaType();
             Object value;
@@ -799,8 +807,14 @@ public class DefaultResultSetHandler extends org.apache.ibatis.executor.resultse
                 } else {
                     if (constructorMapping.getColumnIndex() == null) {
                         if (constructorMapping.getColumn().isEmpty()) {
+                            if (putEnumValueInfoMap == null) {
+                                putEnumValueInfoMap = getPutEnumValueMap(resultType);
+                            }
                             value = convertPutEnumValue(putEnumValueInfoMap, constructorMapping.getResultMapping().getProperty(), (MybatisResultSetWrapper) rsw);
                             if (value == null) {
+                                if (putValueInfoMap == null) {
+                                    putValueInfoMap = getPutValueMap(resultType);
+                                }
                                 value = convertPutValue(putValueInfoMap, constructorMapping.getResultMapping().getProperty(), (MybatisResultSetWrapper) rsw);
                             }
                         } else {
