@@ -60,7 +60,7 @@ import java.util.stream.Stream;
 
 public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
     private final static String FETCH_MATCH_COLUMN = "M$V";
-    private final static String QUERY_LIST_MAPPED_STATEMENT_ID = "$list";
+    private volatile static String QUERY_LIST_MAPPED_STATEMENT_ID;
     private final Map<Method, Map> createdEventContextMap = new HashMap<>();
     private final List<Object> rowValues = new ArrayList<>();
     private final Map<FetchInfo, Map<Object, List<Object>>> singleFetchCache = new HashMap<>();
@@ -127,7 +127,12 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
                     this.createdEventInfos = resultInfo.getCreatedEventInfos();
 
                     if (Objects.nonNull(resultInfo.getFetchInfoMap()) && !resultInfo.getFetchInfoMap().isEmpty()) {
-                        this.fetchMappedStatement = this.mappedStatement.getConfiguration().getMappedStatement(QUERY_LIST_MAPPED_STATEMENT_ID);
+                        String listMappedStatementId = QUERY_LIST_MAPPED_STATEMENT_ID;
+                        if (listMappedStatementId == null) {
+                            listMappedStatementId = XbatisGlobalConfig.getSingleMapperClass().getName() + ".$list";
+                            QUERY_LIST_MAPPED_STATEMENT_ID = listMappedStatementId;
+                        }
+                        this.fetchMappedStatement = this.mappedStatement.getConfiguration().getMappedStatement(listMappedStatementId);
                         this.waitFetchOnValusMap = new HashMap<>();
                         this.waitFetchPutMap = new HashMap<>();
                         this.waitFetchPutValueMap = new HashMap<>();
