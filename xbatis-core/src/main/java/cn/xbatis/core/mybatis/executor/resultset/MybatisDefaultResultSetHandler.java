@@ -256,17 +256,20 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
             return null;
         }
 
-        Object codeValue;
+        Object codeValue = null;
         try {
-            TypeHandler<?> typeHandler = item.getValueTypeHandler();
-            if (Objects.isNull(typeHandler)) {
-                typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueType());
-                item.setValueTypeHandler(typeHandler);
-            }
-            if (Objects.nonNull(typeHandler)) {
-                codeValue = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValueColumn())));
-            } else {
-                codeValue = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValueColumn())));
+            Integer columnIndex = rsw.getColumnIndex(rsw.toUpperCase(item.getValueColumn()));
+            if (columnIndex != null) {
+                TypeHandler<?> typeHandler = item.getValueTypeHandler();
+                if (Objects.isNull(typeHandler)) {
+                    typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueType());
+                    item.setValueTypeHandler(typeHandler);
+                }
+                if (Objects.nonNull(typeHandler)) {
+                    codeValue = typeHandler.getResult(rsw.getResultSet(), columnIndex);
+                } else {
+                    codeValue = rsw.getResultSet().getObject(columnIndex);
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -295,16 +298,23 @@ public class MybatisDefaultResultSetHandler extends DefaultResultSetHandler {
         Object[] values = new Object[item.getValuesColumn().length];
         for (int i = 0; i < item.getValuesColumn().length; i++) {
             try {
-                TypeHandler<?> typeHandler = item.getValueTypeHandler(i);
-                if (Objects.isNull(typeHandler)) {
-                    typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueTypes()[i]);
-                    item.setValueTypeHandler(i, typeHandler);
+                Object value = null;
+                Integer columnIndex = rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i]));
+                if (columnIndex != null) {
+                    TypeHandler<?> typeHandler = item.getValueTypeHandler(i);
+                    if (Objects.isNull(typeHandler)) {
+                        typeHandler = mappedStatement.getConfiguration().getTypeHandlerRegistry().getTypeHandler(item.getValueTypes()[i]);
+                        item.setValueTypeHandler(i, typeHandler);
+                    }
+                    if (Objects.nonNull(typeHandler)) {
+                        value = typeHandler.getResult(rsw.getResultSet(), columnIndex);
+                    } else {
+                        value = rsw.getResultSet().getObject(columnIndex);
+                    }
                 }
-                if (Objects.nonNull(typeHandler)) {
-                    values[i] = typeHandler.getResult(rsw.getResultSet(), rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
-                } else {
-                    values[i] = rsw.getResultSet().getObject(rsw.getColumnIndex(rsw.toUpperCase(item.getValuesColumn()[i])));
-                }
+
+                values[i] = value;
+
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
