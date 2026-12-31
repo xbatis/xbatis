@@ -49,8 +49,8 @@ public final class CacheKeyUtil {
             GetByIdSQLCmdQueryContext context = (GetByIdSQLCmdQueryContext) parameterObject;
             updateAll(cacheKey, context.getParameters());
             cacheKey.update(context.getExecution().getReturnType());
-            cacheKey.update(boundSql.getSql());
             baseCacheKeyUpdate(cacheKey, ms, parameterObject, boundSql);
+            cacheKey.update(boundSql.getSql());
             return cacheKey;
         }
 
@@ -98,9 +98,8 @@ public final class CacheKeyUtil {
             cacheKey.update(System.currentTimeMillis());
         }
 
-
+        //绝大多数 不需要
         if (rowBounds.getOffset() != RowBounds.NO_ROW_OFFSET || rowBounds.getLimit() != RowBounds.NO_ROW_LIMIT) {
-            //绝大多数 不需要
             cacheKey.update(rowBounds.getOffset());
             cacheKey.update(rowBounds.getLimit());
         }
