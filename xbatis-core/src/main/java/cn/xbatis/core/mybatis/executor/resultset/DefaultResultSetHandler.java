@@ -1296,7 +1296,7 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
             if (mybatisResultMapping.getResultMapping().isSimple()) {
                 TypeHandler<?> th = mybatisResultMapping.getTypeHandler();
                 // Issue #114
-                String column = mybatisResultMapping.getResultMapping().getColumn();
+                String column = mybatisResultMapping.getColumn();
                 if (column != null && mybatisResultMapping.getColumnIndex() != null) {
                     if (th == null) {
                         th = typeHandlerRegistry.getTypeHandler(rsw.getJdbcType(column));

@@ -55,11 +55,10 @@ public class MybatisResultSetWrapper extends ResultSetWrapper {
     }
 
     public List<MybatisResultMapping> getMybatisResultMappings(ResultMap resultMap, String columnPrefix) {
-        final String upperColumnPrefix = columnPrefix == null ? null : toUpperCase(columnPrefix);
         final String key = getMapKey(resultMap, columnPrefix);
         return resultMappingCache.computeIfAbsent(key, k -> {
             return resultMap.getPropertyResultMappings().stream()
-                    .map(item -> this.covert(item, upperColumnPrefix))
+                    .map(item -> this.covert(item, columnPrefix))
                     .collect(Collectors.toList());
         });
     }
@@ -68,31 +67,31 @@ public class MybatisResultSetWrapper extends ResultSetWrapper {
         if (resultMap.getConstructorResultMappings().isEmpty()) {
             return Collections.emptyList();
         }
-        final String upperColumnPrefix = columnPrefix == null ? null : toUpperCase(columnPrefix);
         final String key = "constructor-" + getMapKey(resultMap, columnPrefix);
         return resultMappingCache.computeIfAbsent(key, k -> {
             return resultMap.getConstructorResultMappings().stream()
-                    .map(item -> this.covert(item, upperColumnPrefix))
+                    .map(item -> this.covert(item, columnPrefix))
                     .collect(Collectors.toList());
         });
     }
 
-    private MybatisResultMapping covert(ResultMapping item, String upperColumnPrefix) {
+    private MybatisResultMapping covert(ResultMapping item, String columnPrefix) {
         if (item.getColumn() == null) {
             return new MybatisResultMapping(item, null, null, null);
         }
-        if (upperColumnPrefix == null && item.getColumn().contains(",")) {
+        if (item.getColumn().contains(",")) {
             String[] arr = item.getColumn().split(",");
             for (int i = 0; i < arr.length; i++) {
-                String upperColumn = toUpperCase(arr[i]);
+                String column = prependPrefix(arr[i], columnPrefix);
+                String upperColumn = toUpperCase(column);
                 Integer index = columnIndexMap.get(upperColumn);
                 if (index != null) {
-                    return new MybatisResultMapping(item, arr[i], upperColumn, index);
+                    return new MybatisResultMapping(item, column, upperColumn, index);
                 }
             }
             return new MybatisResultMapping(item, arr[0], toUpperCase(arr[0]), null);
         } else {
-            String column = prependPrefix(item.getColumn(), upperColumnPrefix);
+            String column = prependPrefix(item.getColumn(), columnPrefix);
             String upperColumn = toUpperCase(column);
             return new MybatisResultMapping(item, column, upperColumn, columnIndexMap.get(upperColumn));
         }
