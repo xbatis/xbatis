@@ -15,7 +15,6 @@
 package cn.xbatis.core.mybatis.mapper.context;
 
 
-import cn.xbatis.core.mybatis.mapper.BasicMapper;
 import cn.xbatis.core.mybatis.provider.MybatisSqlBuilderContext;
 import db.sql.api.IDbType;
 import db.sql.api.SQLMode;
@@ -30,7 +29,6 @@ public abstract class BaseSQLCmdContext<E extends Executor> implements SQLCmdCon
     protected String sql;
     protected E execution;
     protected IDbType dbType;
-    protected BasicMapper basicMapper;
 
     public BaseSQLCmdContext() {
 
