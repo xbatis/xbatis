@@ -1,16 +1,15 @@
 package cn.xbatis.core.mybatis.executor.resultset;
 
 import org.apache.ibatis.executor.resultset.ResultSetWrapper;
+import org.apache.ibatis.mapping.ResultFlag;
 import org.apache.ibatis.mapping.ResultMap;
+import org.apache.ibatis.mapping.ResultMapping;
 import org.apache.ibatis.session.Configuration;
 
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class MybatisResultSetWrapper extends ResultSetWrapper {
@@ -57,29 +56,65 @@ public class MybatisResultSetWrapper extends ResultSetWrapper {
 
     public List<MybatisResultMapping> getMybatisResultMappings(ResultMap resultMap, String columnPrefix) {
         final String upperColumnPrefix = columnPrefix == null ? null : toUpperCase(columnPrefix);
-        final String ss = getMapKey(resultMap, columnPrefix);
-        return resultMappingCache.computeIfAbsent(ss, k -> {
+        final String key = getMapKey(resultMap, columnPrefix);
+        return resultMappingCache.computeIfAbsent(key, k -> {
             return resultMap.getPropertyResultMappings().stream()
-                    .map(i -> {
-                        String column = prependPrefix(i.getColumn(), upperColumnPrefix);
-                        String upperColumn = toUpperCase(column);
-                        return new MybatisResultMapping(i, column, upperColumn, columnIndexMap.get(upperColumn));
-                    })
+                    .map(item -> this.covert(item, upperColumnPrefix))
                     .collect(Collectors.toList());
         });
     }
 
     public List<MybatisResultMapping> getMybatisConstructorResultMappings(ResultMap resultMap, String columnPrefix) {
+        if (resultMap.getConstructorResultMappings().isEmpty()) {
+            return Collections.emptyList();
+        }
         final String upperColumnPrefix = columnPrefix == null ? null : toUpperCase(columnPrefix);
-        final String ss = "constructor-" + getMapKey(resultMap, columnPrefix);
-        return resultMappingCache.computeIfAbsent(ss, k -> {
+        final String key = "constructor-" + getMapKey(resultMap, columnPrefix);
+        return resultMappingCache.computeIfAbsent(key, k -> {
             return resultMap.getConstructorResultMappings().stream()
-                    .map(i -> {
-                        String column = prependPrefix(i.getColumn(), upperColumnPrefix);
-                        String upperColumn = toUpperCase(column);
-                        return new MybatisResultMapping(i, column, upperColumn, columnIndexMap.get(upperColumn));
-                    })
+                    .map(item -> this.covert(item, upperColumnPrefix))
                     .collect(Collectors.toList());
         });
+    }
+
+    private MybatisResultMapping covert(ResultMapping item, String upperColumnPrefix) {
+        if (item.getColumn() == null) {
+            return new MybatisResultMapping(item, null, null, null);
+        }
+        if (upperColumnPrefix == null && item.getColumn().contains(",")) {
+            String[] arr = item.getColumn().split(",");
+            for (int i = 0; i < arr.length; i++) {
+                String upperColumn = toUpperCase(arr[i]);
+                Integer index = columnIndexMap.get(upperColumn);
+                if (index != null) {
+                    return new MybatisResultMapping(item, arr[i], upperColumn, index);
+                }
+            }
+            return new MybatisResultMapping(item, arr[0], toUpperCase(arr[0]), null);
+        } else {
+            String column = prependPrefix(item.getColumn(), upperColumnPrefix);
+            String upperColumn = toUpperCase(column);
+            return new MybatisResultMapping(item, column, upperColumn, columnIndexMap.get(upperColumn));
+        }
+    }
+
+    public List<MybatisResultMapping> getMybatisIdResultMappings(ResultMap resultMap, String columnPrefix) {
+        List<ResultMapping> resultMappings = resultMap.getIdResultMappings();
+        if (resultMappings.isEmpty()) {
+            return Collections.emptyList();
+        }
+        final String key = "id-" + getMapKey(resultMap, columnPrefix);
+        List<MybatisResultMapping> list = resultMappingCache.get(key);
+        if (list == null) {
+            List<MybatisResultMapping> mybatisResultMappingList = getMybatisResultMappings(resultMap, columnPrefix);
+            list = mybatisResultMappingList.stream()
+                    .filter(i -> i.getResultMapping().getFlags().contains(ResultFlag.ID))
+                    .collect(Collectors.toList());
+            if (list.isEmpty()) {
+                list = mybatisResultMappingList;
+            }
+            resultMappingCache.put(key, list);
+        }
+        return list;
     }
 }

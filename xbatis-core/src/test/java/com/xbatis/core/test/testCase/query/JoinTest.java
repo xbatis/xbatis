@@ -18,6 +18,8 @@ import cn.xbatis.core.mybatis.mapper.context.Pager;
 import cn.xbatis.core.sql.executor.Query;
 import cn.xbatis.core.sql.executor.SubQuery;
 import cn.xbatis.core.sql.executor.chain.QueryChain;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.xbatis.core.test.DO.SysRole;
 import com.xbatis.core.test.DO.SysUser;
 import com.xbatis.core.test.mapper.SysRoleMapper;
@@ -372,7 +374,7 @@ public class JoinTest extends BaseTest {
                     .returnType(NestedTestVO.class)
                     .paging(Pager.of(10000));
 
-            System.out.println((pager));
+            System.out.println(JSON.toJSONString(pager, SerializerFeature.PrettyFormat));
             assertEquals(6, pager.getTotal());
             assertEquals(2, pager.getResults().size());
             assertEquals(3, pager.getResults().get(0).getRoles().size());

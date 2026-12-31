@@ -99,6 +99,8 @@ public class QueryTest extends BaseTest {
         try (SqlSession session = this.sqlSessionFactory.openSession(false)) {
             SysUserMapper sysUserMapper = session.getMapper(SysUserMapper.class);
             List<SysUserRecord2> list = QueryChain.of(sysUserMapper)
+                    .select(SysUser::getId, SysUser::getUserName)
+                    .select(SysUser::getPassword, c -> c.as("xx2"))
                     .returnType(SysUserRecord2.class)
                     .orderBy(SysUser::getId)
                     .list();

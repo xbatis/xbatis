@@ -77,28 +77,21 @@ public final class ResultMapUtils {
         }
     }
 
-    private static List<ResultMapping> createResultMapping(MybatisConfiguration configuration, boolean isResultId, FieldInfo fieldInfo, String columnName, JdbcType jdbcType, Class<? extends TypeHandler<?>> typeHandler, boolean fieldNameMapping) {
-        List<ResultMapping> list = new ArrayList<>();
-        Set<String> mappedColumn = new HashSet<>();
-        if (mappedColumn.add(columnName)) {
-            list.add(configuration.buildResultMapping(isResultId, fieldInfo, columnName, jdbcType, typeHandler));
+    private static ResultMapping createResultMapping(MybatisConfiguration configuration, boolean isResultId, FieldInfo fieldInfo, String columnName, JdbcType jdbcType, Class<? extends TypeHandler<?>> typeHandler, boolean fieldNameMapping) {
+        List<String> mappedColumns = new ArrayList<>();
+        mappedColumns.add(columnName);
+        mappedColumns.add(SqlUtil.getAsName(fieldInfo.getClazz(), fieldInfo.getField()));
+        if (fieldNameMapping && !mappedColumns.contains(fieldInfo.getField().getName())) {
+            mappedColumns.add(fieldInfo.getField().getName());
         }
-
-        if (!Modifier.isFinal(fieldInfo.getField().getModifiers())) {
-            //非 final字段的话 大小写 和 特殊 SysUser$$id 都配置上
-            list.add(configuration.buildResultMapping(isResultId, fieldInfo, SqlUtil.getAsName(fieldInfo.getClazz(), fieldInfo.getField()), jdbcType, typeHandler));
-            if (fieldNameMapping && mappedColumn.add(fieldInfo.getField().getName())) {
-                list.add(configuration.buildResultMapping(isResultId, fieldInfo, fieldInfo.getField().getName(), jdbcType, typeHandler));
-            }
-        }
-        return list;
+        return configuration.buildResultMapping(isResultId, fieldInfo, String.join(",", mappedColumns), jdbcType, typeHandler);
     }
 
     private static List<ResultMapping> getEntityResultMappings(MybatisConfiguration configuration, Class entity) {
         TableInfo tableInfo = Tables.get(entity);
         List<ResultMapping> resultMappings = new ArrayList<>(tableInfo.getTableFieldInfos().size() * 2);
         for (TableFieldInfo tableFieldInfo : tableInfo.getTableFieldInfos()) {
-            resultMappings.addAll(createResultMapping(configuration, tableFieldInfo.isTableId(), tableFieldInfo.getFieldInfo(), tableFieldInfo.getColumnName(), tableFieldInfo.getTableFieldAnnotation().jdbcType(), tableFieldInfo.getTableFieldAnnotation().typeHandler(), true));
+            resultMappings.add(createResultMapping(configuration, tableFieldInfo.isTableId(), tableFieldInfo.getFieldInfo(), tableFieldInfo.getColumnName(), tableFieldInfo.getTableFieldAnnotation().jdbcType(), tableFieldInfo.getTableFieldAnnotation().typeHandler(), true));
         }
         return Collections.unmodifiableList(resultMappings);
     }
@@ -235,9 +228,9 @@ public final class ResultMapUtils {
             if (item.isResultMapping()) {
                 if (item instanceof ResultTableFieldInfo) {
                     ResultTableFieldInfo resultTableFieldInfo = (ResultTableFieldInfo) item;
-                    resultMappings.addAll(createResultMapping(configuration, resultTableFieldInfo));
+                    resultMappings.add(createResultMapping(configuration, resultTableFieldInfo));
                 } else {
-                    resultMappings.addAll(createResultMapping(configuration, item));
+                    resultMappings.add(createResultMapping(configuration, item));
                 }
             } else {
                 // 非映射字段 注入空列映射
@@ -254,45 +247,24 @@ public final class ResultMapUtils {
      * @param configuration
      * @param resultFieldInfo
      */
-    private static List<ResultMapping> createResultMapping(MybatisConfiguration configuration, ResultFieldInfo resultFieldInfo) {
-        List<ResultMapping> resultMappingList = new ArrayList<>(5);
-        Set<String> mappedColumn = new HashSet<>();
-        ResultMapping resultMapping;
-        if (!resultFieldInfo.isFieldNameMapping()) {
-            // 非映射字段 注入空列映射
-            resultMappingList.add(configuration.buildResultMapping(false, resultFieldInfo.getFieldInfo(), "", JdbcType.UNDEFINED, UnknownTypeHandler.class));
-        } else if (mappedColumn.add(resultFieldInfo.getMappingColumnName())) {
-            resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), resultFieldInfo.getMappingColumnName(), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
-            resultMappingList.add(resultMapping);
-        }
-        if (Modifier.isFinal(resultFieldInfo.getFieldInfo().getField().getModifiers())) {
-            //final字段的话 就映射一个
-            return resultMappingList;
-        }
-
-        String sqlAsName = SqlUtil.getAsName(resultFieldInfo.getFieldInfo().getClazz(), resultFieldInfo.getFieldInfo().getField());
-        if (mappedColumn.add(sqlAsName)) {
-            resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), sqlAsName, resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
-            resultMappingList.add(resultMapping);
-        }
+    private static ResultMapping createResultMapping(MybatisConfiguration configuration, ResultFieldInfo resultFieldInfo) {
+        List<String> mappedColumn = new ArrayList<>();
+        mappedColumn.add(resultFieldInfo.getMappingColumnName());
+        mappedColumn.add(SqlUtil.getAsName(resultFieldInfo.getFieldInfo().getClazz(), resultFieldInfo.getFieldInfo().getField()));
 
         if (resultFieldInfo.getOtherMappingColumnNames() != null) {
             for (String otherMappingColumnName : resultFieldInfo.getOtherMappingColumnNames()) {
-                if (otherMappingColumnName.isEmpty() || !mappedColumn.add(otherMappingColumnName)) {
+                if (otherMappingColumnName.isEmpty() || !mappedColumn.contains(otherMappingColumnName)) {
                     continue;
                 }
-                resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), otherMappingColumnName, resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
-                resultMappingList.add(resultMapping);
                 mappedColumn.add(otherMappingColumnName);
             }
         }
 
         if (resultFieldInfo.isFieldNameMapping() && mappedColumn.add(resultFieldInfo.getField().getName())) {
-            resultMapping = configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), resultFieldInfo.getField().getName(), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
-            resultMappingList.add(resultMapping);
+            mappedColumn.add(resultFieldInfo.getField().getName());
         }
-
-        return resultMappingList;
+        return configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), String.join(",", mappedColumn), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
     }
 
     /**
@@ -302,7 +274,7 @@ public final class ResultMapUtils {
      * @param resultTableFieldInfo
      * @return
      */
-    private static List<ResultMapping> createResultMapping(MybatisConfiguration configuration, ResultTableFieldInfo resultTableFieldInfo) {
+    private static ResultMapping createResultMapping(MybatisConfiguration configuration, ResultTableFieldInfo resultTableFieldInfo) {
         return createResultMapping(configuration, resultTableFieldInfo.isResultId(), resultTableFieldInfo.getFieldInfo(), resultTableFieldInfo.getMappingColumnName(), resultTableFieldInfo.getJdbcType(), resultTableFieldInfo.getTypeHandler(), resultTableFieldInfo.isFieldNameMapping());
     }
 }

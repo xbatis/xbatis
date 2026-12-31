@@ -555,15 +555,16 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
             addPendingChildRelation(rs, metaResultObject, propertyMapping); // TODO is that OK?
             return DEFERRED;
         } else {
-            TypeHandler<?> typeHandler = propertyMapping.getTypeHandler();
-            if (typeHandler == null) {
-                typeHandler = typeHandlerRegistry.getTypeHandler(propertyMapping.getJdbcType());
-            }
-            if (typeHandler == null) {
-                typeHandler = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
-            }
             if (mybatisResultMapping.getColumnIndex() == null) {
                 return null;
+            }
+            TypeHandler<?> typeHandler = mybatisResultMapping.getTypeHandler();
+            if (typeHandler == null) {
+                typeHandler = typeHandlerRegistry.getTypeHandler(propertyMapping.getJdbcType());
+                if (typeHandler == null) {
+                    typeHandler = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
+                }
+                mybatisResultMapping.setTypeHandler(typeHandler);
             }
             return typeHandler.getResult(rs, mybatisResultMapping.getColumnIndex());
         }
@@ -811,7 +812,11 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
                             value = null;
                         }
                     } else {
-                        final TypeHandler<?> typeHandler = constructorMapping.getResultMapping().getTypeHandler();
+                        TypeHandler<?> typeHandler = constructorMapping.getTypeHandler();
+                        if (typeHandler == null) {
+                            typeHandler = typeHandlerRegistry.getTypeHandler(rsw.getJdbcType(constructorMapping.getColumn()));
+                            constructorMapping.setTypeHandler(typeHandler);
+                        }
                         value = typeHandler.getResult(rsw.getResultSet(), constructorMapping.getColumnIndex());
                     }
                 }
@@ -1234,7 +1239,7 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
     private CacheKey createRowKey(ResultMap resultMap, ResultSetWrapper rsw, String columnPrefix) throws SQLException {
         final CacheKey cacheKey = new CacheKey();
         cacheKey.update(resultMap.getId());
-        List<ResultMapping> resultMappings = getResultMappingsForRowKey(resultMap);
+        List<MybatisResultMapping> resultMappings = getResultMappingsForRowKey(resultMap, rsw, columnPrefix);
         if (resultMappings.isEmpty()) {
             if (Map.class.isAssignableFrom(resultMap.getType())) {
                 createRowKeyForMap(rsw, cacheKey);
@@ -1268,31 +1273,33 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
     // UNIQUE RESULT KEY
     //
 
-    private List<ResultMapping> getResultMappingsForRowKey(ResultMap resultMap) {
-        List<ResultMapping> resultMappings = resultMap.getIdResultMappings();
-        if (resultMappings.isEmpty()) {
-            resultMappings = resultMap.getPropertyResultMappings();
+    private List<MybatisResultMapping> getResultMappingsForRowKey(ResultMap resultMap, ResultSetWrapper resultSetWrapper, String columnPrefix) {
+        MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
+        if (resultMap.getIdResultMappings().isEmpty()) {
+            return rsw.getMybatisResultMappings(resultMap, columnPrefix);
         }
-        return resultMappings;
+        return rsw.getMybatisIdResultMappings(resultMap, columnPrefix);
+
     }
 
     private void createRowKeyForMappedProperties(ResultMap resultMap, ResultSetWrapper resultSetWrapper, CacheKey cacheKey,
-                                                 List<ResultMapping> resultMappings, String columnPrefix) throws SQLException {
+                                                 List<MybatisResultMapping> mybatisResultMappings, String columnPrefix) throws SQLException {
         MybatisResultSetWrapper rsw = (MybatisResultSetWrapper) resultSetWrapper;
-        for (ResultMapping resultMapping : resultMappings) {
-            if (resultMapping.isSimple()) {
-                final String column = prependPrefix(resultMapping.getColumn(), columnPrefix);
-                TypeHandler<?> th = resultMapping.getTypeHandler();
-                Integer columnIndex = null;
+        for (MybatisResultMapping mybatisResultMapping : mybatisResultMappings) {
+            if (mybatisResultMapping.getResultMapping().isSimple()) {
+                TypeHandler<?> th = mybatisResultMapping.getTypeHandler();
                 // Issue #114
-                if (column != null && (columnIndex = rsw.getColumnIndex(rsw.toUpperCase(column))) != null) {
+                String column = mybatisResultMapping.getResultMapping().getColumn();
+                if (column != null && mybatisResultMapping.getColumnIndex() != null) {
                     if (th == null) {
                         th = typeHandlerRegistry.getTypeHandler(rsw.getJdbcType(column));
+                        if (th == null) {
+                            th = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
+                        }
+                        mybatisResultMapping.setTypeHandler(th);
                     }
-                    if (th == null) {
-                        th = UnknownTypeHandler.OBJECT_TYPE_HANDLER;
-                    }
-                    final Object value = th.getResult(rsw.getResultSet(), columnIndex);
+
+                    final Object value = th.getResult(rsw.getResultSet(), mybatisResultMapping.getColumnIndex());
                     if (value != null || configuration.isReturnInstanceForEmptyRow()) {
                         cacheKey.update(column);
                         cacheKey.update(value);
