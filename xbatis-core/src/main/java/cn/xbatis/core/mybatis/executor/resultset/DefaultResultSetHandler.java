@@ -15,6 +15,7 @@ package cn.xbatis.core.mybatis.executor.resultset;
 
 import cn.xbatis.core.db.reflect.PutEnumValueInfo;
 import cn.xbatis.core.db.reflect.PutValueInfo;
+import cn.xbatis.core.db.reflect.Ref;
 import cn.xbatis.core.mybatis.configuration.MybatisConfiguration;
 import cn.xbatis.core.util.NamingUtil;
 import cn.xbatis.db.UnknownTypeHandler;
@@ -807,6 +808,12 @@ public abstract class DefaultResultSetHandler extends org.apache.ibatis.executor
                                     putValueInfoMap = getPutValueMap(resultType);
                                 }
                                 value = convertPutValue(putValueInfoMap, constructorMapping.getResultMapping().getProperty(), (MybatisResultSetWrapper) rsw);
+                            }
+                            if (value == null) {
+                                if (constructorMapping.getResultMapping().getJavaType() == Ref.class) {
+                                    //临时引用
+                                    value = Ref.empty();
+                                }
                             }
                         } else {
                             value = null;

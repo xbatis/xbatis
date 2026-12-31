@@ -31,6 +31,7 @@ import org.apache.ibatis.type.TypeHandler;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.lang.reflect.ParameterizedType;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -504,6 +505,14 @@ public class ResultInfo {
         FieldInfo fieldInfo = new FieldInfo(clazz, field);
 
         Class returnType = fieldInfo.getFinalClass();
+
+        if (fieldInfo.getTypeClass() == Ref.class) {
+            if (Collection.class.isAssignableFrom(fieldInfo.getFinalClass())) {
+                ParameterizedType type = (ParameterizedType) ((ParameterizedType) fieldInfo.getFieldType()).getActualTypeArguments()[0];
+                returnType = (Class) type.getActualTypeArguments()[0];
+                fieldInfo = new FieldInfo(clazz, field, fieldInfo.getFieldType(), fieldInfo.getTypeClass(), returnType, true);
+            }
+        }
 
         if (!returnType.isAnnotationPresent(Table.class)) {
             if (returnType.isAnnotationPresent(CreatedEvent.class)) {

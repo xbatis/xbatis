@@ -421,11 +421,25 @@ public class FetchInfo {
         if (object == null) {
             return value;
         }
-        try {
-            writeFieldInvoker.invoke(object, new Object[]{value});
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
+        if (this.fieldInfo.getTypeClass() == Ref.class) {
+            Ref ref = (Ref) getFieldValue(object);
+            if (ref == null) {
+                try {
+                    writeFieldInvoker.invoke(object, new Object[]{new Ref(value)});
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException(e);
+                }
+            } else {
+                ref.set(value);
+            }
+        } else {
+            try {
+                writeFieldInvoker.invoke(object, new Object[]{value});
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
+            }
         }
+
         return value;
     }
 

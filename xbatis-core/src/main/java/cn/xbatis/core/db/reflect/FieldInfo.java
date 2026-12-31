@@ -25,6 +25,7 @@ import java.util.Collection;
 
 @Data
 public final class FieldInfo {
+
     private final Class<?> clazz;
 
     /**
@@ -63,5 +64,14 @@ public final class FieldInfo {
         this.typeClass = FieldUtil.getFieldType(this.fieldType);
         this.finalClass = FieldUtil.getFieldFinalType(this.fieldType, field);
         this.collection = Collection.class.isAssignableFrom(field.getType());
+    }
+
+    public FieldInfo(Class clazz, Field field, Type fieldType, Class<?> typeClass, Class<?> finalClass, boolean collection) {
+        this.clazz = clazz;
+        this.field = field;
+        this.fieldType = fieldType;
+        this.typeClass = typeClass;
+        this.finalClass = finalClass;
+        this.collection = collection;
     }
 }
