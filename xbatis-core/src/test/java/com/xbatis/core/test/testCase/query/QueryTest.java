@@ -188,13 +188,17 @@ public class QueryTest extends BaseTest {
             assertEquals(list.get(1).getUserName(), "test1");
             assertEquals(list.get(2).getUserName(), "test2");
 
-            assertEquals(list.get(0).getSysUser().getUserName(), "admin");
-            assertEquals(list.get(1).getSysUser().getUserName(), "test1");
-            assertEquals(list.get(2).getSysUser().getUserName(), "test2");
+            assertEquals(list.get(0).getSysUser().get().getUserName(), "admin");
+            assertEquals(list.get(1).getSysUser().get().getUserName(), "test1");
+            assertEquals(list.get(2).getSysUser().get().getUserName(), "test2");
 
             assertEquals(list.get(0).getId2(), "测试ENUM" + list.get(0).getId());
             assertEquals(list.get(1).getId2(), "测试ENUM" + list.get(1).getId());
             assertNull(list.get(2).getId2());
+
+            assertEquals(list.get(0).getSysUser2().get().size(), 0);
+            assertEquals(list.get(1).getSysUser2().get().get(0).getName(), "测试");
+            assertEquals(list.get(2).getSysUser2().get().get(0).getName(), "测试");
         }
     }
 
