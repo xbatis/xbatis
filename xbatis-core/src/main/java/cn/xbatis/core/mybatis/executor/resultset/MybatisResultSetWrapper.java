@@ -81,15 +81,17 @@ public class MybatisResultSetWrapper extends ResultSetWrapper {
         }
         if (item.getColumn().contains(",")) {
             String[] arr = item.getColumn().split(",");
+            String column = null;
+            String upperColumn = null;
             for (int i = 0; i < arr.length; i++) {
-                String column = prependPrefix(arr[i], columnPrefix);
-                String upperColumn = toUpperCase(column);
+                column = prependPrefix(arr[i], columnPrefix);
+                upperColumn = toUpperCase(column);
                 Integer index = columnIndexMap.get(upperColumn);
                 if (index != null) {
                     return new MybatisResultMapping(item, column, upperColumn, index);
                 }
             }
-            return new MybatisResultMapping(item, arr[0], toUpperCase(arr[0]), null);
+            return new MybatisResultMapping(item, column, upperColumn, null);
         } else {
             String column = prependPrefix(item.getColumn(), columnPrefix);
             String upperColumn = toUpperCase(column);
