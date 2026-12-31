@@ -66,8 +66,7 @@ public class MybatisSimpleExecutor extends SimpleExecutor {
 
     @Override
     public CacheKey createCacheKey(MappedStatement ms, Object parameterObject, RowBounds rowBounds, BoundSql boundSql) {
-        CacheKey cacheKey = super.createCacheKey(ms, parameterObject, rowBounds, boundSql);
-        return CacheKeyUtil.wrap(cacheKey, parameterObject);
+        return CacheKeyUtil.create(this.isClosed(), ms, parameterObject, rowBounds, boundSql);
     }
 
     @Override
