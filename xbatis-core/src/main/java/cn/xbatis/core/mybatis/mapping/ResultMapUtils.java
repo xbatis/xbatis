@@ -259,7 +259,7 @@ public final class ResultMapUtils {
             }
         }
 
-        if (resultFieldInfo.isFieldNameMapping() && mappedColumns.add(resultFieldInfo.getField().getName())) {
+        if (resultFieldInfo.isFieldNameMapping() && mappedColumns.contains(resultFieldInfo.getField().getName())) {
             mappedColumns.add(resultFieldInfo.getField().getName());
         }
         return configuration.buildResultMapping(resultFieldInfo.isResultId(), resultFieldInfo.getFieldInfo(), String.join(",", mappedColumns), resultFieldInfo.getJdbcType(), resultFieldInfo.getTypeHandler());
