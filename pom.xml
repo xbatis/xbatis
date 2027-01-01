@@ -98,7 +98,7 @@
         <seata.version>2.6.0</seata.version>
 
         <!-- json 框架 -->
-        <fastjson.version>2.0.66</fastjson.version>
+        <fastjson.version>2.0.67</fastjson.version>
         <gson.version>2.15.0</gson.version>
         <fory-json.version>1.7.8</fory-json.version>
     </properties>
